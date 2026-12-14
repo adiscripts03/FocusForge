@@ -17,11 +17,28 @@ export async function updateTabBadge(params: {
   paused: boolean;
   todaySeconds: number;
   tier: NudgeTier;
+  focusRemainingSeconds?: number | null;
 }): Promise<void> {
-  const { tabId, matched, paused, todaySeconds, tier } = params;
+  const {
+    tabId,
+    matched,
+    paused,
+    todaySeconds,
+    tier,
+    focusRemainingSeconds,
+  } = params;
 
   try {
     if (!matched) {
+      if (focusRemainingSeconds !== undefined && focusRemainingSeconds !== null) {
+        const mins = Math.max(1, Math.ceil(focusRemainingSeconds / 60));
+        await chrome.action.setBadgeText({ text: `${mins}m`, tabId });
+        await chrome.action.setBadgeBackgroundColor({
+          color: '#1F5E48',
+          tabId,
+        });
+        return;
+      }
       await chrome.action.setBadgeText({ text: '', tabId });
       return;
     }

@@ -1,10 +1,12 @@
 import { assessDoomscrollState, getLocalDateKey } from '../shared/analytics';
 import {
+  clearFocusSessionHistory,
   getActiveSnooze,
   getOrCreateDailyStats,
   loadExtensionState,
   mutateExtensionState,
 } from '../shared/storage';
+import { getRemainingSeconds } from '../shared/focusSession';
 import type {
   ExtensionState,
   RuntimeMessage,
@@ -13,6 +15,22 @@ import type {
 } from '../shared/types';
 import { matchUrlToTrackedSite } from '../shared/urlMatcher';
 import { updateTabBadge } from './badgeManager';
+import {
+  buildContextFromTab,
+  endActiveFocusSession,
+  ensureFocusSessionLifecycle,
+  FOCUS_END_ALARM,
+  getLiveFocusStatus,
+  handleFocusDismissWarning,
+  handleFocusGrace5Min,
+  handleFocusMarkRelevant,
+  handleFocusRecoverToWork,
+  pauseActiveFocusSession,
+  processFocusHeartbeat,
+  resumeActiveFocusSession,
+  startNewFocusSession,
+  updateActiveFocusIntention,
+} from './focusTracker';
 
 interface TabSession {
   siteId: string;
@@ -199,13 +217,36 @@ async function refreshTabAndBadge(tab: chrome.tabs.Tab): Promise<void> {
   }
 
   const status = await buildTabStatus(tab.id, tab.url, state);
+  const focusRemainingSeconds =
+    state.activeFocusSession && state.activeFocusSession.status === 'active'
+      ? getRemainingSeconds(state.activeFocusSession)
+      : null;
+
   await updateTabBadge({
     tabId: tab.id,
     matched: status.matched,
     paused: status.paused,
     todaySeconds: status.todaySeconds,
     tier: status.nudgeTier,
+    focusRemainingSeconds,
   });
+
+  if (
+    state.activeFocusSession &&
+    state.activeFocusSession.status === 'active' &&
+    tab.active
+  ) {
+    const ctx = buildContextFromTab(tab);
+    if (ctx) {
+      await enqueue(() =>
+        processFocusHeartbeat({
+          tabId: tab.id!,
+          context: ctx,
+          isActiveAndFocused: true,
+        })
+      );
+    }
+  }
 }
 
 async function handleHeartbeat(
@@ -365,10 +406,22 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
 chrome.runtime.onStartup.addListener(async () => {
   await chrome.alarms.create('guardian_tick', { periodInMinutes: 1 });
+  const active = await ensureFocusSessionLifecycle();
+  if (active && active.status === 'active') {
+    await chrome.alarms
+      .create(FOCUS_END_ALARM, { when: active.plannedEndAt })
+      .catch(() => undefined);
+  }
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name === FOCUS_END_ALARM) {
+    await enqueue(() => ensureFocusSessionLifecycle());
+    return;
+  }
+
   if (alarm.name === 'guardian_tick') {
+    await enqueue(() => ensureFocusSessionLifecycle());
     const [activeTab] = await chrome.tabs.query({
       active: true,
       lastFocusedWindow: true,
@@ -544,6 +597,134 @@ chrome.runtime.onMessage.addListener(
           await chrome.tabs.create({
             url: chrome.runtime.getURL(`dashboard.html${hash}`),
           });
+          sendResponse({ ok: true });
+          break;
+        }
+
+        case 'START_FOCUS_SESSION': {
+          const res = await enqueue(() =>
+            startNewFocusSession({
+              intention: message.intention,
+              websites: message.websites,
+              durationMinutes: message.durationMinutes,
+              interventionMode: message.interventionMode,
+              strictBlockingEnabled: message.strictBlockingEnabled,
+              replaceExisting: message.replaceExisting,
+            })
+          );
+          const [activeTab] = await chrome.tabs.query({
+            active: true,
+            lastFocusedWindow: true,
+          });
+          if (activeTab) await refreshTabAndBadge(activeTab);
+          sendResponse(res);
+          break;
+        }
+
+        case 'PAUSE_FOCUS_SESSION': {
+          const session = await enqueue(() => pauseActiveFocusSession());
+          sendResponse({ ok: true, session });
+          break;
+        }
+
+        case 'RESUME_FOCUS_SESSION': {
+          const session = await enqueue(() => resumeActiveFocusSession());
+          sendResponse({ ok: true, session });
+          break;
+        }
+
+        case 'END_FOCUS_SESSION': {
+          const completed = await enqueue(() =>
+            endActiveFocusSession(Boolean(message.abandon))
+          );
+          const [activeTab] = await chrome.tabs.query({
+            active: true,
+            lastFocusedWindow: true,
+          });
+          if (activeTab) await refreshTabAndBadge(activeTab);
+          sendResponse({ ok: true, session: completed });
+          break;
+        }
+
+        case 'UPDATE_FOCUS_INTENTION': {
+          const session = await enqueue(() =>
+            updateActiveFocusIntention(message.intention)
+          );
+          sendResponse({ ok: Boolean(session), session });
+          break;
+        }
+
+        case 'GET_FOCUS_STATUS': {
+          let fallbackCtx = null;
+          const [activeTab] = await chrome.tabs.query({
+            active: true,
+            lastFocusedWindow: true,
+          });
+          if (activeTab) {
+            fallbackCtx = buildContextFromTab(activeTab);
+          }
+          const focusStatus = await enqueue(() => getLiveFocusStatus(fallbackCtx));
+          sendResponse(focusStatus);
+          break;
+        }
+
+        case 'FOCUS_HEARTBEAT': {
+          if (tabId === undefined) {
+            sendResponse(null);
+            break;
+          }
+          const idleState = await chrome.idle.queryState(60);
+          let isTabFocused = true;
+          try {
+            const tab = await chrome.tabs.get(tabId);
+            const win = tab.windowId ? await chrome.windows.get(tab.windowId) : null;
+            isTabFocused = Boolean(tab.active && (win ? win.focused : true));
+          } catch {
+            isTabFocused = false;
+          }
+          const focusStatus = await enqueue(() =>
+            processFocusHeartbeat({
+              tabId,
+              context: message.context,
+              isActiveAndFocused: idleState === 'active' && isTabFocused,
+            })
+          );
+          sendResponse(focusStatus);
+          break;
+        }
+
+        case 'FOCUS_RECOVER_TO_WORK': {
+          const result = await enqueue(() => handleFocusRecoverToWork(tabId));
+          sendResponse(result);
+          break;
+        }
+
+        case 'FOCUS_GRACE_5_MIN': {
+          await enqueue(() => handleFocusGrace5Min(message.domain));
+          sendResponse({ ok: true });
+          break;
+        }
+
+        case 'FOCUS_MARK_RELEVANT': {
+          await enqueue(() =>
+            handleFocusMarkRelevant({
+              domain: message.domain,
+              url: message.url,
+              pageTitle: message.pageTitle,
+            })
+          );
+          sendResponse({ ok: true });
+          break;
+        }
+
+        case 'FOCUS_DISMISS_WARNING': {
+          await enqueue(() => handleFocusDismissWarning());
+          sendResponse({ ok: true });
+          break;
+        }
+
+        case 'FOCUS_CLEAR_HISTORY': {
+          await enqueue(() => clearFocusSessionHistory());
           sendResponse({ ok: true });
           break;
         }

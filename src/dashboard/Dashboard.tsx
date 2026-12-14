@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   BarChart3,
   Check,
+  Compass,
   Plus,
   ShieldCheck,
   SlidersHorizontal,
@@ -21,24 +22,29 @@ import {
   updateUserSettings,
 } from '../shared/storage';
 import type {
+  ActiveFocusLiveStatus,
   ExtensionState,
+  RuntimeMessage,
   ScrollSensitivity,
   TrackedSite,
 } from '../shared/types';
 import { SITE_PRESETS } from '../shared/urlMatcher';
+import { IntentModePanel } from './IntentModePanel';
 import { ProAnalyticsPanel } from './ProAnalyticsPanel';
 import { WeeklyReportCard } from './WeeklyReportCard';
 
-type ActiveTab = 'sites' | 'report' | 'analytics';
+type ActiveTab = 'intent' | 'sites' | 'report' | 'analytics';
 
 function resolveInitialTab(): ActiveTab {
   const hash = window.location.hash.replace('#', '');
-  if (hash === 'report' || hash === 'analytics') return hash;
+  if (hash === 'intent' || hash === 'report' || hash === 'analytics') return hash;
   return 'sites';
 }
 
 export function Dashboard() {
   const [state, setState] = useState<ExtensionState | null>(null);
+  const [liveFocusStatus, setLiveFocusStatus] =
+    useState<ActiveFocusLiveStatus | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>(resolveInitialTab);
   const [isOnboardingUrl] = useState(
     () => new URLSearchParams(window.location.search).get('onboarding') === '1'
@@ -54,15 +60,33 @@ export function Dashboard() {
   );
 
   async function reload() {
-    const loaded = await loadExtensionState();
+    const [loaded, focus] = await Promise.all([
+      loadExtensionState(),
+      chrome.runtime
+        .sendMessage({ type: 'GET_FOCUS_STATUS' } satisfies RuntimeMessage)
+        .catch(() => null) as Promise<ActiveFocusLiveStatus | null>,
+    ]);
     setState(loaded);
+    setLiveFocusStatus(focus);
   }
 
   useEffect(() => {
     reload();
     const onHash = () => setActiveTab(resolveInitialTab());
+    const onStorage = (
+      changes: Record<string, chrome.storage.StorageChange>,
+      area: string
+    ) => {
+      if (area === 'local' && changes['doomscroll_guardian_state_v1']) {
+        reload();
+      }
+    };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    chrome.storage.onChanged.addListener(onStorage);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      chrome.storage.onChanged.removeListener(onStorage);
+    };
   }, []);
 
   async function handleAddSite(rawOverride?: string, presetLimits?: {
@@ -142,7 +166,22 @@ export function Dashboard() {
             </div>
           </div>
 
-          <nav className="flex items-center gap-1.5 bg-[#F7F5F0] p-1 rounded-xl border border-[#E4DFD3]">
+          <nav className="flex flex-wrap items-center gap-1.5 bg-[#F7F5F0] p-1 rounded-xl border border-[#E4DFD3]">
+            <button
+              type="button"
+              onClick={() => {
+                window.location.hash = 'intent';
+                setActiveTab('intent');
+              }}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                activeTab === 'intent'
+                  ? 'bg-white text-[#14261E] shadow-xs'
+                  : 'text-[#4A6156] hover:text-[#14261E]'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5 text-[#1F5E48]" />
+              Intent Mode
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -502,6 +541,14 @@ export function Dashboard() {
               )}
             </section>
           </div>
+        )}
+
+        {activeTab === 'intent' && (
+          <IntentModePanel
+            liveStatus={liveFocusStatus}
+            history={state.focusSessionHistory}
+            onRefresh={reload}
+          />
         )}
 
         {activeTab === 'report' && <WeeklyReportCard report={weeklyReport} />}

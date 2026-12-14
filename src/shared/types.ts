@@ -52,6 +52,134 @@ export interface ExtensionState {
   dailyUsage: Record<string, DailyUsageRecord>;
   snoozes: Record<string, SiteSnoozeState>;
   settings: UserSettings;
+  activeFocusSession: FocusSession | null;
+  focusSessionHistory: FocusSession[];
+}
+
+export type IntentClassification =
+  | 'ON_TASK'
+  | 'POTENTIALLY_RELEVANT'
+  | 'POSSIBLE_DISTRACTION'
+  | 'STRONG_DISTRACTION'
+  | 'UNKNOWN';
+
+export type InterventionMode = 'gentle' | 'balanced' | 'strict';
+export type ConfidenceLevel = 'low' | 'medium' | 'high';
+export type FocusSessionStatus = 'active' | 'paused' | 'completed' | 'abandoned';
+
+export interface PageContextSnapshot {
+  url: string;
+  domain: string;
+  pageTitle: string;
+  siteSection?: string;
+  videoTitle?: string;
+  videoDescription?: string;
+  repoName?: string;
+  issueOrPrTitle?: string;
+  subreddit?: string;
+  postTitle?: string;
+  headings: string[];
+  metaDescription?: string;
+}
+
+export interface IntentMatchResult {
+  score: number; // 0..100
+  classification: IntentClassification;
+  explanation: string;
+  confidence: ConfidenceLevel;
+  matchedKeywords: string[];
+}
+
+export interface FocusActivityLog {
+  id: string;
+  domain: string;
+  url: string;
+  pageTitle: string;
+  classification: IntentClassification;
+  relevanceScore: number;
+  explanation: string;
+  startedAt: number;
+  durationSeconds: number;
+}
+
+export interface DistractionEvent {
+  id: string;
+  domain: string;
+  url: string;
+  pageTitle: string;
+  classification: IntentClassification;
+  explanation: string;
+  triggeredAt: number;
+  suspiciousSeconds: number;
+  actionTaken: 'pending' | 'recovered' | 'grace_5m' | 'marked_relevant' | 'changed_intention' | 'dismissed';
+}
+
+export interface RecoveryEvent {
+  id: string;
+  fromDomain: string;
+  toDomain: string;
+  recoveredAt: number;
+}
+
+export interface FocusRelevantOverride {
+  domain: string;
+  urlPrefix?: string;
+  pageTitle?: string;
+  addedAt: number;
+}
+
+export interface FocusSession {
+  id: string;
+  intention: string;
+  websites: string[]; // normalized domains or domain/path
+  durationMinutes: number;
+  startedAt: number;
+  plannedEndAt: number;
+  endedAt: number | null;
+  status: FocusSessionStatus;
+  interventionMode: InterventionMode;
+  strictBlockingEnabled: boolean;
+  pausedAt: number | null;
+  totalPausedDuration: number;
+  activityLogs: FocusActivityLog[];
+  distractionEvents: DistractionEvent[];
+  recoveryEvents: RecoveryEvent[];
+  relevantOverrides: FocusRelevantOverride[];
+  overrideCount: number;
+  graceUntilByDomain: Record<string, number>;
+  lastWarningAt: number | null;
+  lastRelevantTabId: number | null;
+  lastRelevantUrl: string | null;
+  focusScore: number | null;
+}
+
+export interface FocusInterventionPayload {
+  active: boolean;
+  sessionId: string;
+  intention: string;
+  currentDomain: string;
+  currentUrl: string;
+  pageTitle: string;
+  classification: IntentClassification;
+  explanation: string;
+  suspiciousSeconds: number;
+  interventionMode: InterventionMode;
+  strictBlockActive: boolean;
+  canSwitchToRelevantTab: boolean;
+  fallbackWorkspaceUrl: string | null;
+}
+
+export interface ActiveFocusLiveStatus {
+  hasSession: boolean;
+  session: FocusSession | null;
+  remainingSeconds: number;
+  elapsedSeconds: number;
+  onTaskSeconds: number;
+  offTaskSeconds: number;
+  currentDomain: string | null;
+  currentPageTitle: string | null;
+  currentMatch: IntentMatchResult | null;
+  intervention: FocusInterventionPayload | null;
 }
 
 export interface SitePreset {
@@ -121,5 +249,29 @@ export type RuntimeMessage =
   | { type: 'NUDGE_SHOWN'; siteId: string; tier: NudgeTier }
   | { type: 'SNOOZE_SITE'; siteId: string; minutes: number; intent?: string }
   | { type: 'HONOR_NUDGE_CLOSE_TAB'; siteId: string }
-  | { type: 'OPEN_DASHBOARD'; tab?: 'sites' | 'report' | 'analytics' }
-  | { type: 'PING_TRACKER' };
+  | { type: 'OPEN_DASHBOARD'; tab?: 'sites' | 'report' | 'analytics' | 'intent' }
+  | { type: 'PING_TRACKER' }
+  | {
+      type: 'START_FOCUS_SESSION';
+      intention: string;
+      websites: string[];
+      durationMinutes: number;
+      interventionMode: InterventionMode;
+      strictBlockingEnabled: boolean;
+      replaceExisting?: boolean;
+    }
+  | { type: 'PAUSE_FOCUS_SESSION' }
+  | { type: 'RESUME_FOCUS_SESSION' }
+  | { type: 'END_FOCUS_SESSION'; abandon?: boolean }
+  | { type: 'UPDATE_FOCUS_INTENTION'; intention: string }
+  | { type: 'GET_FOCUS_STATUS'; url?: string }
+  | {
+      type: 'FOCUS_HEARTBEAT';
+      context: PageContextSnapshot;
+      isTabActiveAndFocused?: boolean;
+    }
+  | { type: 'FOCUS_RECOVER_TO_WORK' }
+  | { type: 'FOCUS_GRACE_5_MIN'; domain: string }
+  | { type: 'FOCUS_MARK_RELEVANT'; domain: string; url: string; pageTitle: string }
+  | { type: 'FOCUS_DISMISS_WARNING' }
+  | { type: 'FOCUS_CLEAR_HISTORY' };

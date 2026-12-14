@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   BarChart3,
   Clock,
+  Compass,
   ExternalLink,
   Pause,
   Play,
@@ -10,18 +11,33 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
+import { ActiveFocusDashboard } from '../components/ActiveFocusDashboard';
+import { FocusSessionForm } from '../components/FocusSessionForm';
+import { FocusSessionReportView } from '../components/FocusSessionReportView';
 import { formatDuration, getLocalDateKey } from '../shared/analytics';
 import {
   addTrackedSiteFromInput,
   loadExtensionState,
   updateUserSettings,
 } from '../shared/storage';
-import type { ExtensionState, RuntimeMessage, TabTrackingStatus } from '../shared/types';
+import type {
+  ActiveFocusLiveStatus,
+  ExtensionState,
+  FocusSession,
+  InterventionMode,
+  RuntimeMessage,
+  TabTrackingStatus,
+} from '../shared/types';
 import { isTrackableWebUrl } from '../shared/urlMatcher';
+
+type PopupMode = 'intent' | 'limits';
 
 export function Popup() {
   const [state, setState] = useState<ExtensionState | null>(null);
   const [tabStatus, setTabStatus] = useState<TabTrackingStatus | null>(null);
+  const [focusStatus, setFocusStatus] = useState<ActiveFocusLiveStatus | null>(null);
+  const [completedSession, setCompletedSession] = useState<FocusSession | null>(null);
+  const [popupMode, setPopupMode] = useState<PopupMode>('intent');
   const [activeTabUrl, setActiveTabUrl] = useState<string | undefined>(undefined);
   const [quickInput, setQuickInput] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'error' | 'ok'; text: string } | null>(
@@ -37,18 +53,72 @@ export function Popup() {
     setActiveTabUrl(currentTab?.url);
     setState(extState);
 
-    const status = (await chrome.runtime
-      .sendMessage({
-        type: 'GET_TAB_STATUS',
-        url: currentTab?.url,
-      } satisfies RuntimeMessage)
-      .catch(() => null)) as TabTrackingStatus | null;
+    const [status, liveFocus] = await Promise.all([
+      chrome.runtime
+        .sendMessage({
+          type: 'GET_TAB_STATUS',
+          url: currentTab?.url,
+        } satisfies RuntimeMessage)
+        .catch(() => null) as Promise<TabTrackingStatus | null>,
+      chrome.runtime
+        .sendMessage({
+          type: 'GET_FOCUS_STATUS',
+          url: currentTab?.url,
+        } satisfies RuntimeMessage)
+        .catch(() => null) as Promise<ActiveFocusLiveStatus | null>,
+    ]);
+
     setTabStatus(status);
+    setFocusStatus(liveFocus);
   }
 
   useEffect(() => {
     refreshAll();
+    const onStorageChange = (
+      changes: Record<string, chrome.storage.StorageChange>,
+      area: string
+    ) => {
+      if (area === 'local' && changes['doomscroll_guardian_state_v1']) {
+        refreshAll();
+      }
+    };
+    chrome.storage.onChanged.addListener(onStorageChange);
+    return () => chrome.storage.onChanged.removeListener(onStorageChange);
   }, []);
+
+  async function handleStartFocusSession(params: {
+    intention: string;
+    websites: string[];
+    durationMinutes: number;
+    interventionMode: InterventionMode;
+    strictBlockingEnabled: boolean;
+    replaceExisting?: boolean;
+  }): Promise<{ ok: boolean; error?: string }> {
+    const res = (await chrome.runtime
+      .sendMessage({
+        type: 'START_FOCUS_SESSION',
+        ...params,
+      } satisfies RuntimeMessage)
+      .catch(() => ({ ok: false, error: 'Could not reach background service.' }))) as {
+      ok: boolean;
+      error?: string;
+    };
+    if (res.ok) {
+      setCompletedSession(null);
+      await refreshAll();
+    }
+    return res;
+  }
+
+  async function handleEndFocusSession() {
+    const res = (await chrome.runtime
+      .sendMessage({ type: 'END_FOCUS_SESSION' } satisfies RuntimeMessage)
+      .catch(() => null)) as { ok: boolean; session?: FocusSession | null } | null;
+    if (res?.session) {
+      setCompletedSession(res.session);
+    }
+    await refreshAll();
+  }
 
   async function handleQuickAdd(inputOverride?: string) {
     const raw = (inputOverride ?? quickInput).trim();
@@ -78,7 +148,7 @@ export function Popup() {
     await refreshAll();
   }
 
-  function openDashboard(tab?: 'sites' | 'report' | 'analytics') {
+  function openDashboard(tab?: 'sites' | 'report' | 'analytics' | 'intent') {
     chrome.runtime.sendMessage({
       type: 'OPEN_DASHBOARD',
       tab,
@@ -125,7 +195,7 @@ export function Popup() {
   return (
     <div className="bg-[#F7F5F0] text-[#14261E] p-4 flex flex-col gap-3.5">
       {/* Header */}
-      <header className="flex items-center justify-between pb-3 border-b border-[#E4DFD3]">
+      <header className="flex items-center justify-between pb-2.5 border-b border-[#E4DFD3]">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-[#14261E] text-[#F7F5F0] flex items-center justify-center">
             <ShieldCheck className="w-4 h-4" />
@@ -135,7 +205,9 @@ export function Popup() {
               Doomscroll Guardian
             </h1>
             <p className="text-[12px] text-[#4A6156] tabular-nums">
-              {formatDuration(totalTodaySeconds)} tracked today
+              {focusStatus?.hasSession
+                ? 'Focus session active'
+                : `${formatDuration(totalTodaySeconds)} tracked today`}
             </p>
           </div>
         </div>
@@ -154,6 +226,78 @@ export function Popup() {
           {isPaused ? `Resume (${pauseMinsLeft}m)` : 'Pause 20m'}
         </button>
       </header>
+
+      {/* Mode Switcher */}
+      <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EFECE3] border border-[#E4DFD3]">
+        <button
+          type="button"
+          onClick={() => setPopupMode('intent')}
+          className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+            popupMode === 'intent'
+              ? 'bg-white text-[#14261E] shadow-xs'
+              : 'text-[#4A6156] hover:text-[#14261E]'
+          }`}
+        >
+          <Compass className="w-3.5 h-3.5 text-[#1F5E48]" />
+          Intent Mode
+        </button>
+        <button
+          type="button"
+          onClick={() => setPopupMode('limits')}
+          className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+            popupMode === 'limits'
+              ? 'bg-white text-[#14261E] shadow-xs'
+              : 'text-[#4A6156] hover:text-[#14261E]'
+          }`}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 text-[#1F5E48]" />
+          Site Limits
+        </button>
+      </div>
+
+      {popupMode === 'intent' ? (
+        <div className="space-y-3">
+          {completedSession ? (
+            <FocusSessionReportView
+              session={completedSession}
+              compact
+              onStartAnother={() => setCompletedSession(null)}
+              onOpenFullHistory={() => openDashboard('intent')}
+            />
+          ) : focusStatus?.hasSession && focusStatus.session ? (
+            <ActiveFocusDashboard
+              liveStatus={focusStatus}
+              compact
+              onPause={async () => {
+                await chrome.runtime.sendMessage({
+                  type: 'PAUSE_FOCUS_SESSION',
+                } satisfies RuntimeMessage);
+                await refreshAll();
+              }}
+              onResume={async () => {
+                await chrome.runtime.sendMessage({
+                  type: 'RESUME_FOCUS_SESSION',
+                } satisfies RuntimeMessage);
+                await refreshAll();
+              }}
+              onEnd={handleEndFocusSession}
+              onUpdateIntention={async (intention) => {
+                await chrome.runtime.sendMessage({
+                  type: 'UPDATE_FOCUS_INTENTION',
+                  intention,
+                } satisfies RuntimeMessage);
+                await refreshAll();
+              }}
+            />
+          ) : (
+            <FocusSessionForm
+              compact
+              onStartSession={handleStartFocusSession}
+            />
+          )}
+        </div>
+      ) : (
+        <>
 
       {/* Active Tab Status */}
       <section className="rounded-xl bg-white border border-[#E4DFD3] p-3.5">
@@ -322,6 +466,8 @@ export function Popup() {
           )}
         </div>
       </section>
+        </>
+      )}
 
       {/* Footer Actions */}
       <footer className="grid grid-cols-2 gap-2 pt-1">
@@ -335,7 +481,7 @@ export function Popup() {
         </button>
         <button
           type="button"
-          onClick={() => openDashboard('sites')}
+          onClick={() => openDashboard(popupMode === 'intent' ? 'intent' : 'sites')}
           className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#1F5E48] hover:bg-[#174937] text-xs font-semibold text-white cursor-pointer transition-colors"
         >
           Open Dashboard

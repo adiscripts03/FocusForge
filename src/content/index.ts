@@ -1,4 +1,11 @@
-import type { NudgeTier, RuntimeMessage, TabTrackingStatus } from '../shared/types';
+import type {
+  ActiveFocusLiveStatus,
+  NudgeTier,
+  RuntimeMessage,
+  TabTrackingStatus,
+} from '../shared/types';
+import { extractPageContext } from './contextExtractor';
+import { IntentInterventionOverlay } from './intentInterventionOverlay';
 import { NudgeOverlayManager } from './nudgeOverlay';
 import { ScrollMonitor } from './scrollMonitor';
 
@@ -7,8 +14,10 @@ const STORAGE_KEY = 'doomscroll_guardian_state_v1';
 const scrollMonitor = new ScrollMonitor();
 let currentUrl = window.location.href;
 let showAwarenessPill = true;
+let hasActiveFocusSession = false;
 let lastLoggedNudgeKey = '';
 let heartbeatTimer: number | null = null;
+let focusHeartbeatTimer: number | null = null;
 let isTracked = false;
 
 const overlay = new NudgeOverlayManager({
@@ -36,13 +45,56 @@ const overlay = new NudgeOverlayManager({
   },
 });
 
-async function loadPillPreference(): Promise<void> {
+const intentOverlay = new IntentInterventionOverlay({
+  onRecoverToWork: () => {
+    chrome.runtime
+      .sendMessage({ type: 'FOCUS_RECOVER_TO_WORK' } satisfies RuntimeMessage)
+      .catch(() => undefined);
+  },
+  onGrace5Min: (domain) => {
+    chrome.runtime
+      .sendMessage({ type: 'FOCUS_GRACE_5_MIN', domain } satisfies RuntimeMessage)
+      .catch(() => undefined);
+  },
+  onMarkRelevant: (domain, url, pageTitle) => {
+    chrome.runtime
+      .sendMessage({
+        type: 'FOCUS_MARK_RELEVANT',
+        domain,
+        url,
+        pageTitle,
+      } satisfies RuntimeMessage)
+      .catch(() => undefined);
+  },
+  onChangeIntention: (intention) => {
+    chrome.runtime
+      .sendMessage({
+        type: 'UPDATE_FOCUS_INTENTION',
+        intention,
+      } satisfies RuntimeMessage)
+      .catch(() => undefined);
+  },
+  onDismiss: () => {
+    chrome.runtime
+      .sendMessage({ type: 'FOCUS_DISMISS_WARNING' } satisfies RuntimeMessage)
+      .catch(() => undefined);
+  },
+});
+
+async function loadContentPreferences(): Promise<void> {
   try {
     const res = await chrome.storage.local.get(STORAGE_KEY);
-    const state = res[STORAGE_KEY] as { settings?: { showAwarenessPill?: boolean } } | undefined;
+    const state = res[STORAGE_KEY] as
+      | {
+          settings?: { showAwarenessPill?: boolean };
+          activeFocusSession?: { status?: string } | null;
+        }
+      | undefined;
     showAwarenessPill = state?.settings?.showAwarenessPill ?? true;
+    hasActiveFocusSession = state?.activeFocusSession?.status === 'active';
   } catch {
     showAwarenessPill = true;
+    hasActiveFocusSession = false;
   }
 }
 
@@ -135,28 +187,93 @@ function stopHeartbeatLoop(): void {
   }
 }
 
+async function sendFocusHeartbeat(): Promise<void> {
+  if (!hasActiveFocusSession || document.visibilityState !== 'visible') return;
+  if (window.location.href !== currentUrl) {
+    currentUrl = window.location.href;
+    intentOverlay.clear();
+  }
+  try {
+    const context = extractPageContext();
+    const status = (await chrome.runtime.sendMessage({
+      type: 'FOCUS_HEARTBEAT',
+      context,
+    } satisfies RuntimeMessage)) as ActiveFocusLiveStatus | undefined;
+
+    if (!status?.hasSession || status.session?.status !== 'active') {
+      hasActiveFocusSession = false;
+      stopFocusHeartbeatLoop();
+      intentOverlay.clear();
+      return;
+    }
+
+    if (status.intervention?.active) {
+      intentOverlay.show(status.intervention);
+    }
+  } catch {
+    // Ignore transient message errors
+  }
+}
+
+function startFocusHeartbeatLoop(): void {
+  if (focusHeartbeatTimer !== null) return;
+  sendFocusHeartbeat();
+  focusHeartbeatTimer = window.setInterval(() => {
+    sendFocusHeartbeat();
+  }, 5000);
+}
+
+function stopFocusHeartbeatLoop(): void {
+  if (focusHeartbeatTimer !== null) {
+    window.clearInterval(focusHeartbeatTimer);
+    focusHeartbeatTimer = null;
+  }
+}
+
+function syncFocusMonitoring(): void {
+  if (hasActiveFocusSession) {
+    startFocusHeartbeatLoop();
+  } else {
+    stopFocusHeartbeatLoop();
+    intentOverlay.clear();
+  }
+}
+
 chrome.runtime.onMessage.addListener((message: RuntimeMessage) => {
   if (message.type === 'PING_TRACKER') {
     if (window.location.href !== currentUrl) {
       currentUrl = window.location.href;
       lastLoggedNudgeKey = '';
       overlay.resetForNavigation();
+      intentOverlay.clear();
     }
     refreshStatus();
+    if (hasActiveFocusSession) {
+      sendFocusHeartbeat();
+    }
   }
 });
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === 'local' && changes[STORAGE_KEY]) {
-    loadPillPreference().then(() => refreshStatus());
+    loadContentPreferences().then(() => {
+      refreshStatus();
+      syncFocusMonitoring();
+    });
   }
 });
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     refreshStatus();
+    if (hasActiveFocusSession) {
+      sendFocusHeartbeat();
+    }
   }
 });
 
 // Boot
-loadPillPreference().then(() => refreshStatus());
+loadContentPreferences().then(() => {
+  refreshStatus();
+  syncFocusMonitoring();
+});

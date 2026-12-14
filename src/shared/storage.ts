@@ -2,6 +2,7 @@ import { createEmptySiteStats, getLocalDateKey } from './analytics';
 import type {
   DailyUsageRecord,
   ExtensionState,
+  FocusSession,
   SiteSnoozeState,
   TrackedSite,
   UserSettings,
@@ -47,6 +48,8 @@ export function createInitialState(): ExtensionState {
     dailyUsage: {},
     snoozes: {},
     settings: { ...DEFAULT_SETTINGS },
+    activeFocusSession: null,
+    focusSessionHistory: [],
   };
 }
 
@@ -64,6 +67,10 @@ export async function loadExtensionState(): Promise<ExtensionState> {
     dailyUsage: raw.dailyUsage ?? {},
     snoozes: raw.snoozes ?? {},
     settings: { ...DEFAULT_SETTINGS, ...(raw.settings ?? {}) },
+    activeFocusSession: raw.activeFocusSession ?? null,
+    focusSessionHistory: Array.isArray(raw.focusSessionHistory)
+      ? raw.focusSessionHistory
+      : [],
   };
 }
 
@@ -224,4 +231,35 @@ export function getActiveSnooze(
     snoozedUntil: entry.snoozeUntil > now ? entry.snoozeUntil : null,
     snoozeCountToday: entry.snoozeCountToday,
   };
+}
+
+const MAX_SESSION_HISTORY = 50;
+
+export async function setActiveFocusSession(
+  session: FocusSession | null
+): Promise<ExtensionState> {
+  return mutateExtensionState((current) => ({
+    ...current,
+    activeFocusSession: session,
+  }));
+}
+
+export async function archiveFocusSession(
+  completedSession: FocusSession
+): Promise<ExtensionState> {
+  return mutateExtensionState((current) => ({
+    ...current,
+    activeFocusSession: null,
+    focusSessionHistory: [
+      completedSession,
+      ...current.focusSessionHistory.filter((s) => s.id !== completedSession.id),
+    ].slice(0, MAX_SESSION_HISTORY),
+  }));
+}
+
+export async function clearFocusSessionHistory(): Promise<ExtensionState> {
+  return mutateExtensionState((current) => ({
+    ...current,
+    focusSessionHistory: [],
+  }));
 }
