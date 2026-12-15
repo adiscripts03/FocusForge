@@ -43,35 +43,35 @@ function renderReportCanvas(
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
 
-  // Background — deep forest pine editorial canvas
-  ctx.fillStyle = '#13241D';
+  // Light Minimal off-white canvas with soft lavender card
+  ctx.fillStyle = '#FAFAFC';
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle top paper card header accent
-  ctx.fillStyle = '#1B3329';
+  ctx.fillStyle = '#FFFFFF';
   roundRect(ctx, 64, 64, width - 128, height - 128, 36);
   ctx.fill();
 
-  ctx.strokeStyle = 'rgba(247, 245, 240, 0.12)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#E6E4F0';
+  ctx.lineWidth = 3;
   roundRect(ctx, 64, 64, width - 128, height - 128, 36);
   ctx.stroke();
 
   // Brand Title
-  ctx.fillStyle = '#E59A2B';
-  ctx.font = '600 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  ctx.fillText('DOOMSCROLL GUARDIAN', 124, 152);
+  ctx.fillStyle = '#6D4AFF';
+  ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.fillText('FOCUSFORGE', 124, 152);
 
-  ctx.fillStyle = '#F7F5F0';
+  ctx.fillStyle = '#181826';
   ctx.font = '700 58px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillText('Weekly Focus Receipt', 124, 224);
 
-  ctx.fillStyle = '#B7C4BC';
+  ctx.fillStyle = '#5A5872';
   ctx.font = '500 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillText(`${report.weekStart}  to  ${report.weekEnd}`, 124, 272);
 
   // Divider
-  ctx.strokeStyle = 'rgba(247, 245, 240, 0.14)';
+  ctx.strokeStyle = '#E6E4F0';
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(124, 316);
   ctx.lineTo(width - 124, 316);
@@ -103,25 +103,25 @@ function renderReportCanvas(
   statBoxes.forEach((box, idx) => {
     const bx = 124 + idx * (boxW + 20);
     const by = 356;
-    ctx.fillStyle = 'rgba(247, 245, 240, 0.06)';
+    ctx.fillStyle = '#F3F2F8';
     roundRect(ctx, bx, by, boxW, 188, 22);
     ctx.fill();
 
-    ctx.fillStyle = '#9FB1A7';
+    ctx.fillStyle = '#5A5872';
     ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillText(box.label, bx + 24, by + 48);
 
-    ctx.fillStyle = '#F7F5F0';
+    ctx.fillStyle = '#181826';
     ctx.font = '700 40px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillText(box.value, bx + 24, by + 108);
 
-    ctx.fillStyle = '#B7C4BC';
-    ctx.font = '400 20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillStyle = '#6D4AFF';
+    ctx.font = '500 20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillText(box.sub, bx + 24, by + 152);
   });
 
   // 7-day bar chart
-  ctx.fillStyle = '#F7F5F0';
+  ctx.fillStyle = '#181826';
   ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillText('Daily Attention Rhythm', 124, 624);
 
@@ -131,17 +131,17 @@ function renderReportCanvas(
   report.dailyTotals.forEach((day, idx) => {
     const colX = 136 + idx * 116;
     const barH = Math.max(10, Math.round((day.seconds / maxDaySec) * maxBarH));
-    ctx.fillStyle = day.seconds > 0 ? '#E59A2B' : 'rgba(247,245,240,0.16)';
+    ctx.fillStyle = day.seconds > 0 ? '#6D4AFF' : '#E6E4F0';
     roundRect(ctx, colX, chartBaseY - barH, 64, barH, 12);
     ctx.fill();
 
-    ctx.fillStyle = '#CBD6CF';
+    ctx.fillStyle = '#5A5872';
     ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillText(day.label, colX + 10, chartBaseY + 38);
   });
 
   // Top tracked breakdown
-  ctx.fillStyle = '#F7F5F0';
+  ctx.fillStyle = '#181826';
   ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillText(
     privacyMode ? 'Top Categories (Privacy Masked)' : 'Top Tracked Sites',
@@ -151,24 +151,24 @@ function renderReportCanvas(
 
   const rows = report.siteBreakdowns.slice(0, 3);
   if (rows.length === 0) {
-    ctx.fillStyle = '#9FB1A7';
+    ctx.fillStyle = '#76748E';
     ctx.font = '400 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillText('No tracked distraction time recorded this week yet.', 124, 1028);
   } else {
     rows.forEach((site, idx) => {
       const ry = 1004 + idx * 68;
-      ctx.fillStyle = 'rgba(247, 245, 240, 0.05)';
+      ctx.fillStyle = '#F3F2F8';
       roundRect(ctx, 124, ry, width - 248, 54, 14);
       ctx.fill();
 
       const label = privacyMode
         ? CATEGORY_LABELS[site.category]
         : `${site.displayName} (${site.domain})`;
-      ctx.fillStyle = '#F7F5F0';
+      ctx.fillStyle = '#181826';
       ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.fillText(label, 148, ry + 35);
 
-      ctx.fillStyle = '#E59A2B';
+      ctx.fillStyle = '#6D4AFF';
       ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       const valText = formatDuration(site.totalSeconds);
       const metrics = ctx.measureText(valText);
@@ -177,10 +177,10 @@ function renderReportCanvas(
   }
 
   // Footer
-  ctx.fillStyle = '#9FB1A7';
-  ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.fillStyle = '#76748E';
+  ctx.font = '500 22px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillText(
-    'Gentle nudges over hard blocks · doomscrollguardian.app',
+    'Gentle nudges over hard blocks · FocusForge',
     124,
     1246
   );
@@ -197,7 +197,7 @@ export function WeeklyReportCard({ report }: WeeklyReportCardProps) {
   function handleDownloadPng() {
     const canvas = renderReportCanvas(report, privacyMode);
     const link = document.createElement('a');
-    link.download = `doomscroll-report-${report.weekEnd}.png`;
+    link.download = `focusforge-report-${report.weekEnd}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
   }
@@ -223,10 +223,10 @@ export function WeeklyReportCard({ report }: WeeklyReportCardProps) {
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-[#14261E]">
+          <h2 className="text-xl font-semibold tracking-tight text-[#181826]">
             Weekly Distraction Report
           </h2>
-          <p className="text-sm text-[#4A6156] mt-0.5 tabular-nums">
+          <p className="text-sm text-[#5A5872] mt-0.5 tabular-nums">
             {report.weekStart} to {report.weekEnd} · Ready to share with study groups or teammates
           </p>
         </div>
@@ -235,12 +235,12 @@ export function WeeklyReportCard({ report }: WeeklyReportCardProps) {
           <button
             type="button"
             onClick={() => setPrivacyMode((p) => !p)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E4DFD3] hover:bg-[#EFECE3] text-xs font-semibold text-[#14261E] cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E6E4F0] hover:bg-[#F3F2F8] text-xs font-semibold text-[#181826] cursor-pointer transition-colors"
           >
             {privacyMode ? (
-              <EyeOff className="w-3.5 h-3.5 text-[#1F5E48]" />
+              <EyeOff className="w-3.5 h-3.5 text-[#6D4AFF]" />
             ) : (
-              <Eye className="w-3.5 h-3.5 text-[#4A6156]" />
+              <Eye className="w-3.5 h-3.5 text-[#5A5872]" />
             )}
             {privacyMode ? 'Privacy Mask: On' : 'Mask Site Names'}
           </button>
@@ -248,7 +248,7 @@ export function WeeklyReportCard({ report }: WeeklyReportCardProps) {
           <button
             type="button"
             onClick={handleCopyImage}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-[#E4DFD3] hover:bg-[#EFECE3] text-xs font-semibold text-[#14261E] cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-[#E6E4F0] hover:bg-[#F3F2F8] text-xs font-semibold text-[#181826] cursor-pointer transition-colors"
           >
             <Copy className="w-3.5 h-3.5" />
             Copy Card
@@ -257,7 +257,7 @@ export function WeeklyReportCard({ report }: WeeklyReportCardProps) {
           <button
             type="button"
             onClick={handleDownloadPng}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1F5E48] hover:bg-[#174937] text-white text-xs font-semibold cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#6D4AFF] hover:bg-[#5B38E8] text-white text-xs font-semibold cursor-pointer transition-colors shadow-[0_2px_8px_rgba(109,74,255,0.22)]"
           >
             <Download className="w-3.5 h-3.5" />
             Download PNG
@@ -266,7 +266,7 @@ export function WeeklyReportCard({ report }: WeeklyReportCardProps) {
       </div>
 
       {copyStatus && (
-        <div className="text-xs px-3.5 py-2 rounded-lg bg-[#EEF6F2] border border-[#B7D7C8] text-[#174937]">
+        <div className="text-xs px-3.5 py-2 rounded-lg bg-[#F2EEFF] border border-[#DCD3FF] text-[#4C2EC4]">
           {copyStatus}
         </div>
       )}
@@ -274,36 +274,36 @@ export function WeeklyReportCard({ report }: WeeklyReportCardProps) {
       {/* Split Layout: Live Shareable Card Preview + Weekly Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Shareable Card Visual */}
-        <div className="lg:col-span-7 rounded-2xl bg-[#13241D] text-[#F7F5F0] p-7 border border-[#233E32] shadow-sm">
-          <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/10">
+        <div className="lg:col-span-7 rounded-2xl bg-white text-[#181826] p-7 border border-[#E6E4F0] shadow-[0_8px_28px_rgba(24,22,42,0.06)]">
+          <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#E6E4F0]">
             <div>
-              <div className="flex items-center gap-2 text-[#E59A2B] text-xs font-semibold tracking-wider uppercase">
+              <div className="flex items-center gap-2 text-[#6D4AFF] text-xs font-semibold tracking-wider uppercase">
                 <Share2 className="w-3.5 h-3.5" />
                 Weekly Focus Receipt
               </div>
               <h3 className="text-2xl font-bold tracking-tight mt-1">
                 {formatDuration(report.totalSeconds)} tracked
               </h3>
-              <p className="text-xs text-[#B7C4BC] mt-1 tabular-nums">
+              <p className="text-xs text-[#5A5872] mt-1 tabular-nums">
                 {report.deltaPercent !== null
                   ? `${report.deltaPercent > 0 ? '+' : ''}${report.deltaPercent}% compared to previous 7 days`
                   : 'Baseline week recorded'}
               </p>
             </div>
             <div className="text-right tabular-nums">
-              <div className="text-xs text-[#9FB1A7]">Est. reclaimed</div>
-              <div className="text-2xl font-bold text-[#34D399]">
+              <div className="text-xs text-[#5A5872]">Est. reclaimed</div>
+              <div className="text-2xl font-bold text-[#6D4AFF]">
                 {report.estimatedMinutesReclaimed}m
               </div>
-              <div className="text-[11px] text-[#B7C4BC]">
+              <div className="text-[11px] text-[#5A5872]">
                 {report.nudgesHonored}/{report.nudgesShown} nudges honored
               </div>
             </div>
           </div>
 
           {/* 7-day Rhythm */}
-          <div className="py-6 border-b border-white/10">
-            <div className="flex items-center justify-between text-xs text-[#B7C4BC] mb-4">
+          <div className="py-6 border-b border-[#E6E4F0]">
+            <div className="flex items-center justify-between text-xs text-[#5A5872] mb-4">
               <span>Daily scrolling rhythm</span>
               <span className="tabular-nums">Peak window: {report.peakHourWindow}</span>
             </div>
@@ -318,18 +318,18 @@ export function WeeklyReportCard({ report }: WeeklyReportCardProps) {
                     key={day.date}
                     className="flex flex-col items-center gap-2 h-full justify-end"
                   >
-                    <span className="text-[11px] text-[#CBD6CF] tabular-nums">
+                    <span className="text-[11px] text-[#5A5872] tabular-nums">
                       {day.seconds > 0 ? formatDuration(day.seconds) : '—'}
                     </span>
-                    <div className="w-full max-w-[36px] bg-white/10 rounded-lg h-20 flex items-end overflow-hidden">
+                    <div className="w-full max-w-[36px] bg-[#F3F2F8] rounded-lg h-20 flex items-end overflow-hidden">
                       <div
                         className={`w-full rounded-lg transition-all ${
-                          day.seconds > 0 ? 'bg-[#E59A2B]' : 'bg-white/10'
+                          day.seconds > 0 ? 'bg-[#6D4AFF]' : 'bg-[#E6E4F0]'
                         }`}
                         style={{ height: `${pct}%` }}
                       />
                     </div>
-                    <span className="text-xs text-[#9FB1A7]">{day.label}</span>
+                    <span className="text-xs text-[#5A5872]">{day.label}</span>
                   </div>
                 );
               })}
@@ -338,7 +338,7 @@ export function WeeklyReportCard({ report }: WeeklyReportCardProps) {
 
           {/* Top Distraction Traps */}
           <div className="pt-5 space-y-2.5">
-            <div className="flex items-center justify-between text-xs text-[#9FB1A7]">
+            <div className="flex items-center justify-between text-xs text-[#5A5872]">
               <span>
                 {privacyMode ? 'Top categories (masked)' : 'Top tracked sites'}
               </span>
@@ -346,32 +346,32 @@ export function WeeklyReportCard({ report }: WeeklyReportCardProps) {
             </div>
 
             {report.siteBreakdowns.length === 0 ? (
-              <p className="text-sm text-[#B7C4BC] py-3">
+              <p className="text-sm text-[#5A5872] py-3">
                 Browse any tracked site to populate your weekly receipt.
               </p>
             ) : (
               report.siteBreakdowns.slice(0, 4).map((site) => (
                 <div
                   key={site.siteId}
-                  className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 text-sm"
+                  className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FAFAFC] border border-[#E6E4F0] text-sm"
                 >
                   <div>
-                    <span className="font-semibold">
+                    <span className="font-semibold text-[#181826]">
                       {privacyMode
                         ? CATEGORY_LABELS[site.category]
                         : site.displayName}
                     </span>
                     {!privacyMode && (
-                      <span className="text-xs text-[#9FB1A7] ml-2">
+                      <span className="text-xs text-[#76748E] ml-2">
                         {site.domain}
                       </span>
                     )}
                   </div>
                   <div className="text-right tabular-nums">
-                    <span className="font-semibold text-[#F5B952]">
+                    <span className="font-semibold text-[#6D4AFF]">
                       {formatDuration(site.totalSeconds)}
                     </span>
-                    <span className="text-xs text-[#9FB1A7] ml-2">
+                    <span className="text-xs text-[#76748E] ml-2">
                       · ~{Math.round(site.scrollPixels / 900)} screens
                     </span>
                   </div>
@@ -383,27 +383,27 @@ export function WeeklyReportCard({ report }: WeeklyReportCardProps) {
 
         {/* Companion Insights */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-2xl bg-white border border-[#E4DFD3] p-5 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#14261E]">
-              <Sparkles className="w-4 h-4 text-[#C97A16]" />
+          <div className="rounded-2xl bg-white border border-[#E6E4F0] shadow-[0_4px_16px_rgba(24,22,42,0.05)] p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#181826]">
+              <Sparkles className="w-4 h-4 text-[#6D4AFF]" />
               How your weekly report works
             </div>
-            <p className="text-sm text-[#4A6156] leading-relaxed">
-              Every Sunday evening, Doomscroll Guardian summarizes your active scrolling time, peak late-night traps, and moments you chose to close a tab after a gentle nudge.
+            <p className="text-sm text-[#5A5872] leading-relaxed">
+              Every Sunday evening, FocusForge summarizes your active scrolling time, peak late-night traps, and moments you chose to close a tab after a gentle nudge.
             </p>
-            <ul className="text-sm text-[#4A6156] space-y-2 pt-1 list-disc pl-5">
+            <ul className="text-sm text-[#5A5872] space-y-2 pt-1 list-disc pl-5">
               <li>
-                <strong className="text-[#14261E]">Honor rate:</strong>{' '}
+                <strong className="text-[#181826]">Honor rate:</strong>{' '}
                 <span className="tabular-nums">{report.honorRatePercent}%</span> of nudges led to wrapping up the tab.
               </li>
               <li>
-                <strong className="text-[#14261E]">Top trigger:</strong>{' '}
+                <strong className="text-[#181826]">Top trigger:</strong>{' '}
                 {report.topSite
                   ? `${report.topSite.displayName} (${formatDuration(report.topSite.totalSeconds)})`
                   : 'None recorded yet'}
               </li>
               <li>
-                <strong className="text-[#14261E]">Share safely:</strong> Toggle{' '}
+                <strong className="text-[#181826]">Share safely:</strong> Toggle{' '}
                 <em>Mask Site Names</em> before copying to post in accountability channels.
               </li>
             </ul>

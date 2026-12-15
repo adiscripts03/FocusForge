@@ -8,7 +8,6 @@ import {
   Play,
   Plus,
   ShieldAlert,
-  ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
 import { ActiveFocusDashboard } from '../components/ActiveFocusDashboard';
@@ -158,7 +157,9 @@ export function Popup() {
 
   if (!state) {
     return (
-      <div className="p-5 text-sm text-[#4A6156]">Loading Doomscroll Guardian…</div>
+      <div className="p-5 text-sm text-[#5A5872] bg-[#FAFAFC]">
+        Loading FocusForge…
+      </div>
     );
   }
 
@@ -193,18 +194,20 @@ export function Popup() {
     : 0;
 
   return (
-    <div className="bg-[#F7F5F0] text-[#14261E] p-4 flex flex-col gap-3.5">
+    <div className="bg-[#FAFAFC] text-[#181826] p-4 flex flex-col gap-3.5">
       {/* Header */}
-      <header className="flex items-center justify-between pb-2.5 border-b border-[#E4DFD3]">
+      <header className="flex items-center justify-between pb-2.5 border-b border-[#E6E4F0]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#14261E] text-[#F7F5F0] flex items-center justify-center">
-            <ShieldCheck className="w-4 h-4" />
-          </div>
+          <img
+            src="./logo.png"
+            alt="FocusForge"
+            className="w-8 h-8 rounded-lg object-cover shadow-[0_2px_6px_rgba(24,22,42,0.12)]"
+          />
           <div>
-            <h1 className="text-[15px] font-semibold leading-tight tracking-tight">
-              Doomscroll Guardian
+            <h1 className="text-[15px] font-semibold leading-tight tracking-tight text-[#181826]">
+              FocusForge
             </h1>
-            <p className="text-[12px] text-[#4A6156] tabular-nums">
+            <p className="text-[12px] text-[#5A5872] tabular-nums">
               {focusStatus?.hasSession
                 ? 'Focus session active'
                 : `${formatDuration(totalTodaySeconds)} tracked today`}
@@ -217,10 +220,10 @@ export function Popup() {
           onClick={handleTogglePause}
           className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
             isPaused
-              ? 'bg-[#FFF3E0] border-[#E5B87A] text-[#8F5207]'
-              : 'bg-white border-[#E4DFD3] text-[#14261E] hover:bg-[#EFECE3]'
+              ? 'bg-[#FFF7EB] border-[#F1D5A8] text-[#9C570A]'
+              : 'bg-white border-[#E6E4F0] text-[#181826] hover:bg-[#F3F2F8] shadow-[0_1px_2px_rgba(24,22,42,0.03)]'
           }`}
-          title={isPaused ? 'Resume Guardian monitoring' : 'Pause nudges for 20 minutes'}
+          title={isPaused ? 'Resume FocusForge monitoring' : 'Pause nudges for 20 minutes'}
         >
           {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
           {isPaused ? `Resume (${pauseMinsLeft}m)` : 'Pause 20m'}
@@ -228,17 +231,17 @@ export function Popup() {
       </header>
 
       {/* Mode Switcher */}
-      <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EFECE3] border border-[#E4DFD3]">
+      <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F3F2F8] border border-[#E6E4F0]">
         <button
           type="button"
           onClick={() => setPopupMode('intent')}
           className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
             popupMode === 'intent'
-              ? 'bg-white text-[#14261E] shadow-xs'
-              : 'text-[#4A6156] hover:text-[#14261E]'
+              ? 'bg-white text-[#181826] shadow-[0_1px_3px_rgba(24,22,42,0.06)]'
+              : 'text-[#5A5872] hover:text-[#181826]'
           }`}
         >
-          <Compass className="w-3.5 h-3.5 text-[#1F5E48]" />
+          <Compass className="w-3.5 h-3.5 text-[#6D4AFF]" />
           Intent Mode
         </button>
         <button
@@ -246,11 +249,11 @@ export function Popup() {
           onClick={() => setPopupMode('limits')}
           className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
             popupMode === 'limits'
-              ? 'bg-white text-[#14261E] shadow-xs'
-              : 'text-[#4A6156] hover:text-[#14261E]'
+              ? 'bg-white text-[#181826] shadow-[0_1px_3px_rgba(24,22,42,0.06)]'
+              : 'text-[#5A5872] hover:text-[#181826]'
           }`}
         >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#1F5E48]" />
+          <SlidersHorizontal className="w-3.5 h-3.5 text-[#6D4AFF]" />
           Site Limits
         </button>
       </div>
@@ -298,174 +301,175 @@ export function Popup() {
         </div>
       ) : (
         <>
-
-      {/* Active Tab Status */}
-      <section className="rounded-xl bg-white border border-[#E4DFD3] p-3.5">
-        {matchedSite && tabStatus ? (
-          <div className="space-y-2.5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <ShieldAlert
-                  className={`w-4 h-4 shrink-0 ${
-                    matchedProgress >= 90
-                      ? 'text-[#C84B31]'
-                      : matchedProgress >= 65
-                        ? 'text-[#C97A16]'
-                        : 'text-[#1F5E48]'
-                  }`}
-                />
-                <div>
-                  <div className="text-sm font-semibold leading-snug">
-                    {matchedSite.displayName} is actively watched
-                  </div>
-                  <div className="text-xs text-[#4A6156] tabular-nums">
-                    {tabStatus.paused
-                      ? 'Monitoring paused temporarily'
-                      : `Today: ${formatDuration(tabStatus.todaySeconds)} of ${matchedSite.dailyLimitMinutes}m limit`}
-                  </div>
-                </div>
-              </div>
-              <span className="text-xs font-semibold tabular-nums px-2 py-0.5 rounded-md bg-[#EFECE3] text-[#14261E]">
-                {matchedProgress}%
-              </span>
-            </div>
-
-            <div className="h-2 w-full rounded-full bg-[#EFECE3] overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-300 ${
-                  matchedProgress >= 100
-                    ? 'bg-[#C84B31]'
-                    : matchedProgress >= 65
-                      ? 'bg-[#C97A16]'
-                      : 'bg-[#1F5E48]'
-                }`}
-                style={{ width: `${matchedProgress}%` }}
-              />
-            </div>
-
-            <div className="flex items-center justify-between text-xs text-[#4A6156] tabular-nums pt-0.5">
-              <span>Session: {formatDuration(tabStatus.sessionSeconds)}</span>
-              <span>
-                Scroll: ~{Math.max(0, Math.round(tabStatus.todayScrollPixels / 900))} screens
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <div className="text-sm font-semibold">
-                {currentHostname ? `${currentHostname} is untracked` : 'Calm focus tab'}
-              </div>
-              <p className="text-xs text-[#4A6156] mt-0.5">
-                {canQuickTrackCurrent
-                  ? 'Add this site to warn you before doomscrolling starts.'
-                  : 'Open any website or add a URL below to monitor.'}
-              </p>
-            </div>
-            {canQuickTrackCurrent && currentHostname && (
-              <button
-                type="button"
-                onClick={() => handleQuickAdd(currentHostname)}
-                className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1F5E48] hover:bg-[#174937] text-white text-xs font-semibold cursor-pointer transition-colors"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Track site
-              </button>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* Quick Add Site by Name or URL */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleQuickAdd();
-        }}
-        className="flex gap-2"
-      >
-        <input
-          type="text"
-          value={quickInput}
-          onChange={(e) => {
-            setQuickInput(e.target.value);
-            if (feedback) setFeedback(null);
-          }}
-          placeholder="Add site name or URL (e.g. reddit, x.com)"
-          aria-label="Site name or URL to track"
-          className="flex-1 min-w-0 rounded-lg bg-white border border-[#E4DFD3] px-3 py-2 text-xs text-[#14261E] placeholder:text-[#687D72]"
-        />
-        <button
-          type="submit"
-          className="px-3 py-2 rounded-lg bg-[#14261E] hover:bg-[#1F3A2E] text-[#F7F5F0] text-xs font-semibold cursor-pointer transition-colors"
-        >
-          Add
-        </button>
-      </form>
-
-      {feedback && (
-        <div
-          className={`text-xs px-3 py-2 rounded-lg border ${
-            feedback.type === 'error'
-              ? 'bg-[#FDF2F0] border-[#EAB8AE] text-[#9E2A1B]'
-              : 'bg-[#EEF6F2] border-[#B7D7C8] text-[#174937]'
-          }`}
-        >
-          {feedback.text}
-        </div>
-      )}
-
-      {/* Tracked Sites Snapshot */}
-      <section className="space-y-1.5">
-        <div className="flex items-center justify-between text-xs font-medium text-[#4A6156]">
-          <span>Tracked sites ({state.trackedSites.filter((s) => s.enabled).length} active)</span>
-          <button
-            type="button"
-            onClick={() => openDashboard('sites')}
-            className="inline-flex items-center gap-1 text-[#1F5E48] hover:underline cursor-pointer"
-          >
-            Edit limits <SlidersHorizontal className="w-3 h-3" />
-          </button>
-        </div>
-
-        <div className="rounded-xl bg-white border border-[#E4DFD3] divide-y divide-[#EFECE3] max-h-[146px] overflow-y-auto">
-          {state.trackedSites.length === 0 ? (
-            <div className="p-3.5 text-xs text-[#4A6156] text-center">
-              No sites tracked yet. Add a URL or site name above.
-            </div>
-          ) : (
-            state.trackedSites.slice(0, 5).map((site) => {
-              const sec = todayMap[site.id]?.activeSeconds ?? 0;
-              return (
-                <div
-                  key={site.id}
-                  className="px-3 py-2 flex items-center justify-between text-xs"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span
-                      className={`w-2 h-2 rounded-full shrink-0 ${
-                        site.enabled ? 'bg-[#1F5E48]' : 'bg-[#C4BEB0]'
+          {/* Active Tab Status */}
+          <section className="rounded-xl bg-white border border-[#E6E4F0] shadow-[0_2px_8px_rgba(24,22,42,0.04)] p-3.5">
+            {matchedSite && tabStatus ? (
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <ShieldAlert
+                      className={`w-4 h-4 shrink-0 ${
+                        matchedProgress >= 90
+                          ? 'text-[#C83E4D]'
+                          : matchedProgress >= 65
+                            ? 'text-[#B86B11]'
+                            : 'text-[#6D4AFF]'
                       }`}
                     />
-                    <span className="font-medium truncate">{site.displayName}</span>
-                    {site.pathPrefix && (
-                      <span className="text-[11px] text-[#687D72] truncate">
-                        {site.pathPrefix}
-                      </span>
-                    )}
+                    <div>
+                      <div className="text-sm font-semibold leading-snug text-[#181826]">
+                        {matchedSite.displayName} is actively watched
+                      </div>
+                      <div className="text-xs text-[#5A5872] tabular-nums">
+                        {tabStatus.paused
+                          ? 'Monitoring paused temporarily'
+                          : `Today: ${formatDuration(tabStatus.todaySeconds)} of ${matchedSite.dailyLimitMinutes}m limit`}
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[#4A6156] tabular-nums shrink-0">
-                    <Clock className="w-3 h-3 text-[#687D72]" />
-                    <span>
-                      {formatDuration(sec)} / {site.dailyLimitMinutes}m
-                    </span>
-                  </div>
+                  <span className="text-xs font-semibold tabular-nums px-2 py-0.5 rounded-md bg-[#F2EEFF] text-[#4C2EC4]">
+                    {matchedProgress}%
+                  </span>
                 </div>
-              );
-            })
+
+                <div className="h-2 w-full rounded-full bg-[#F3F2F8] overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      matchedProgress >= 100
+                        ? 'bg-[#C83E4D]'
+                        : matchedProgress >= 65
+                          ? 'bg-[#B86B11]'
+                          : 'bg-[#6D4AFF]'
+                    }`}
+                    style={{ width: `${matchedProgress}%` }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-[#5A5872] tabular-nums pt-0.5">
+                  <span>Session: {formatDuration(tabStatus.sessionSeconds)}</span>
+                  <span>
+                    Scroll: ~{Math.max(0, Math.round(tabStatus.todayScrollPixels / 900))} screens
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-semibold text-[#181826]">
+                    {currentHostname ? `${currentHostname} is untracked` : 'Calm focus tab'}
+                  </div>
+                  <p className="text-xs text-[#5A5872] mt-0.5">
+                    {canQuickTrackCurrent
+                      ? 'Add this site to warn you before mindless scrolling starts.'
+                      : 'Open any website or add a URL below to monitor.'}
+                  </p>
+                </div>
+                {canQuickTrackCurrent && currentHostname && (
+                  <button
+                    type="button"
+                    onClick={() => handleQuickAdd(currentHostname)}
+                    className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#6D4AFF] hover:bg-[#5B38E8] text-white text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Track site
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* Quick Add Site by Name or URL */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleQuickAdd();
+            }}
+            className="flex gap-2"
+          >
+            <input
+              type="text"
+              value={quickInput}
+              onChange={(e) => {
+                setQuickInput(e.target.value);
+                if (feedback) setFeedback(null);
+              }}
+              placeholder="Add site name or URL (e.g. reddit, x.com)"
+              aria-label="Site name or URL to track"
+              className="flex-1 min-w-0 rounded-lg bg-white border border-[#E6E4F0] px-3 py-2 text-xs text-[#181826] placeholder:text-[#76748E]"
+            />
+            <button
+              type="submit"
+              className="px-3 py-2 rounded-lg bg-[#181826] hover:bg-[#2B2A40] text-white text-xs font-semibold cursor-pointer transition-colors"
+            >
+              Add
+            </button>
+          </form>
+
+          {feedback && (
+            <div
+              className={`text-xs px-3 py-2 rounded-lg border ${
+                feedback.type === 'error'
+                  ? 'bg-[#FDF1F2] border-[#F1C2C7] text-[#A32937]'
+                  : 'bg-[#F2EEFF] border-[#DCD3FF] text-[#4C2EC4]'
+              }`}
+            >
+              {feedback.text}
+            </div>
           )}
-        </div>
-      </section>
+
+          {/* Tracked Sites Snapshot */}
+          <section className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#5A5872]">
+              <span>Tracked sites ({state.trackedSites.filter((s) => s.enabled).length} active)</span>
+              <button
+                type="button"
+                onClick={() => openDashboard('sites')}
+                className="inline-flex items-center gap-1 text-[#6D4AFF] hover:underline cursor-pointer"
+              >
+                Edit limits <SlidersHorizontal className="w-3 h-3" />
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-white border border-[#E6E4F0] divide-y divide-[#F3F2F8] max-h-[146px] overflow-y-auto shadow-[0_1px_3px_rgba(24,22,42,0.03)]">
+              {state.trackedSites.length === 0 ? (
+                <div className="p-3.5 text-xs text-[#5A5872] text-center">
+                  No sites tracked yet. Add a URL or site name above.
+                </div>
+              ) : (
+                state.trackedSites.slice(0, 5).map((site) => {
+                  const sec = todayMap[site.id]?.activeSeconds ?? 0;
+                  return (
+                    <div
+                      key={site.id}
+                      className="px-3 py-2 flex items-center justify-between text-xs"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
+                            site.enabled ? 'bg-[#6D4AFF]' : 'bg-[#D0CDE0]'
+                          }`}
+                        />
+                        <span className="font-medium truncate text-[#181826]">
+                          {site.displayName}
+                        </span>
+                        {site.pathPrefix && (
+                          <span className="text-[11px] text-[#76748E] truncate">
+                            {site.pathPrefix}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-[#5A5872] tabular-nums shrink-0">
+                        <Clock className="w-3 h-3 text-[#76748E]" />
+                        <span>
+                          {formatDuration(sec)} / {site.dailyLimitMinutes}m
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
         </>
       )}
 
@@ -474,15 +478,15 @@ export function Popup() {
         <button
           type="button"
           onClick={() => openDashboard('report')}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E4DFD3] hover:bg-[#EFECE3] text-xs font-semibold text-[#14261E] cursor-pointer transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E6E4F0] hover:bg-[#F3F2F8] text-xs font-semibold text-[#181826] cursor-pointer transition-colors shadow-[0_1px_2px_rgba(24,22,42,0.03)]"
         >
-          <BarChart3 className="w-3.5 h-3.5 text-[#1F5E48]" />
+          <BarChart3 className="w-3.5 h-3.5 text-[#6D4AFF]" />
           Weekly Report
         </button>
         <button
           type="button"
           onClick={() => openDashboard(popupMode === 'intent' ? 'intent' : 'sites')}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#1F5E48] hover:bg-[#174937] text-xs font-semibold text-white cursor-pointer transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#6D4AFF] hover:bg-[#5B38E8] text-xs font-semibold text-white cursor-pointer transition-colors shadow-[0_2px_8px_rgba(109,74,255,0.22)]"
         >
           Open Dashboard
           <ExternalLink className="w-3.5 h-3.5" />

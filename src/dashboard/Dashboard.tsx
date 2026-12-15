@@ -4,7 +4,6 @@ import {
   Check,
   Compass,
   Plus,
-  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Trash2,
@@ -136,8 +135,8 @@ export function Dashboard() {
 
   if (!state) {
     return (
-      <div className="min-h-screen bg-[#F7F5F0] p-10 text-sm text-[#4A6156]">
-        Loading Doomscroll Guardian…
+      <div className="min-h-screen bg-[#FAFAFC] p-10 text-sm text-[#5A5872]">
+        Loading FocusForge…
       </div>
     );
   }
@@ -148,25 +147,27 @@ export function Dashboard() {
   const showWelcome = isOnboardingUrl || !state.settings.onboardingCompleted;
 
   return (
-    <div className="min-h-screen bg-[#F7F5F0] text-[#14261E]">
+    <div className="min-h-screen bg-[#FAFAFC] text-[#181826]">
       {/* Top Bar */}
-      <header className="bg-white border-b border-[#E4DFD3]">
+      <header className="bg-white border-b border-[#E6E4F0]">
         <div className="max-w-5xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#14261E] text-[#F7F5F0] flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
+            <img
+              src="./logo.png"
+              alt="FocusForge"
+              className="w-9 h-9 rounded-xl object-cover shadow-[0_2px_8px_rgba(24,22,42,0.12)]"
+            />
             <div>
-              <h1 className="text-lg font-bold tracking-tight leading-tight">
-                Doomscroll Guardian
+              <h1 className="text-lg font-bold tracking-tight leading-tight text-[#181826]">
+                FocusForge
               </h1>
-              <p className="text-xs text-[#4A6156]">
-                Gentle interventions instead of hard blocks
+              <p className="text-xs text-[#5A5872]">
+                Intentional focus sessions &amp; gentle distraction nudges
               </p>
             </div>
           </div>
 
-          <nav className="flex flex-wrap items-center gap-1.5 bg-[#F7F5F0] p-1 rounded-xl border border-[#E4DFD3]">
+          <nav className="flex flex-wrap items-center gap-1.5 bg-[#F3F2F8] p-1 rounded-xl border border-[#E6E4F0]">
             <button
               type="button"
               onClick={() => {
@@ -175,11 +176,11 @@ export function Dashboard() {
               }}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                 activeTab === 'intent'
-                  ? 'bg-white text-[#14261E] shadow-xs'
-                  : 'text-[#4A6156] hover:text-[#14261E]'
+                  ? 'bg-white text-[#181826] shadow-[0_1px_3px_rgba(24,22,42,0.06)]'
+                  : 'text-[#5A5872] hover:text-[#181826]'
               }`}
             >
-              <Compass className="w-3.5 h-3.5 text-[#1F5E48]" />
+              <Compass className="w-3.5 h-3.5 text-[#6D4AFF]" />
               Intent Mode
             </button>
             <button
@@ -190,11 +191,11 @@ export function Dashboard() {
               }}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                 activeTab === 'sites'
-                  ? 'bg-white text-[#14261E] shadow-xs'
-                  : 'text-[#4A6156] hover:text-[#14261E]'
+                  ? 'bg-white text-[#181826] shadow-[0_1px_3px_rgba(24,22,42,0.06)]'
+                  : 'text-[#5A5872] hover:text-[#181826]'
               }`}
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#6D4AFF]" />
               Tracked Sites
             </button>
             <button
@@ -205,11 +206,11 @@ export function Dashboard() {
               }}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                 activeTab === 'report'
-                  ? 'bg-white text-[#14261E] shadow-xs'
-                  : 'text-[#4A6156] hover:text-[#14261E]'
+                  ? 'bg-white text-[#181826] shadow-[0_1px_3px_rgba(24,22,42,0.06)]'
+                  : 'text-[#5A5872] hover:text-[#181826]'
               }`}
             >
-              <BarChart3 className="w-3.5 h-3.5" />
+              <BarChart3 className="w-3.5 h-3.5 text-[#6D4AFF]" />
               Weekly Report
             </button>
             <button
@@ -220,11 +221,11 @@ export function Dashboard() {
               }}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                 activeTab === 'analytics'
-                  ? 'bg-white text-[#14261E] shadow-xs'
-                  : 'text-[#4A6156] hover:text-[#14261E]'
+                  ? 'bg-white text-[#181826] shadow-[0_1px_3px_rgba(24,22,42,0.06)]'
+                  : 'text-[#5A5872] hover:text-[#181826]'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#C97A16]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#6D4AFF]" />
               Focus Analytics
             </button>
           </nav>
@@ -234,20 +235,20 @@ export function Dashboard() {
       <main className="max-w-5xl mx-auto px-6 py-8 space-y-8">
         {/* Onboarding Banner */}
         {showWelcome && activeTab === 'sites' && (
-          <section className="rounded-2xl bg-[#14261E] text-[#F7F5F0] p-6 space-y-4">
+          <section className="rounded-2xl bg-[#F2EEFF] border border-[#DCD3FF] p-6 space-y-4 shadow-[0_4px_16px_rgba(109,74,255,0.06)]">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="max-w-2xl space-y-1.5">
-                <h2 className="text-xl font-semibold tracking-tight">
+                <h2 className="text-xl font-semibold tracking-tight text-[#181826]">
                   Which sites pull you into autopilot scrolling?
                 </h2>
-                <p className="text-sm text-[#CBD6CF] leading-relaxed">
-                  Type any site name or URL below (for example <code className="px-1.5 py-0.5 rounded bg-white/10">youtube</code>, <code className="px-1.5 py-0.5 rounded bg-white/10">reddit.com</code>, or <code className="px-1.5 py-0.5 rounded bg-white/10">x.com</code>). Whenever you open a tracked site, Guardian actively reminds you and gently intervenes if you scroll past your intention.
+                <p className="text-sm text-[#4C4866] leading-relaxed">
+                  Type any site name or URL below (for example <code className="px-1.5 py-0.5 rounded bg-white border border-[#DCD3FF] text-[#4C2EC4]">youtube</code>, <code className="px-1.5 py-0.5 rounded bg-white border border-[#DCD3FF] text-[#4C2EC4]">reddit.com</code>, or <code className="px-1.5 py-0.5 rounded bg-white border border-[#DCD3FF] text-[#4C2EC4]">x.com</code>). Whenever you open a tracked site, FocusForge actively reminds you and gently intervenes if you scroll past your intention.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={completeOnboarding}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#F7F5F0] text-[#14261E] hover:bg-[#EAE5D9] text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6D4AFF] hover:bg-[#5B38E8] text-white text-xs font-semibold cursor-pointer shadow-[0_2px_8px_rgba(109,74,255,0.22)]"
               >
                 <Check className="w-3.5 h-3.5" />
                 Done with setup
@@ -259,10 +260,10 @@ export function Dashboard() {
         {activeTab === 'sites' && (
           <div className="space-y-7">
             {/* Add Site by URL or Name */}
-            <section className="rounded-2xl bg-white border border-[#E4DFD3] p-6 space-y-4">
+            <section className="rounded-2xl bg-white border border-[#E6E4F0] shadow-[0_4px_16px_rgba(24,22,42,0.05)] p-6 space-y-4">
               <div>
-                <h2 className="text-base font-semibold">Add a site to monitor</h2>
-                <p className="text-xs text-[#4A6156] mt-0.5">
+                <h2 className="text-base font-semibold text-[#181826]">Add a site to monitor</h2>
+                <p className="text-xs text-[#5A5872] mt-0.5">
                   Enter a site name, domain, or specific path like youtube.com/shorts
                 </p>
               </div>
@@ -275,7 +276,7 @@ export function Dashboard() {
                 className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
               >
                 <div className="md:col-span-5">
-                  <label className="block text-xs font-medium text-[#4A6156] mb-1">
+                  <label className="block text-xs font-medium text-[#5A5872] mb-1">
                     Site name or URL
                   </label>
                   <input
@@ -286,12 +287,12 @@ export function Dashboard() {
                       if (formMsg) setFormMsg(null);
                     }}
                     placeholder="e.g. reddit, youtube.com, x.com/explore"
-                    className="w-full rounded-xl bg-[#F7F5F0] border border-[#E4DFD3] px-3.5 py-2.5 text-sm text-[#14261E] placeholder:text-[#687D72]"
+                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E6E4F0] px-3.5 py-2.5 text-sm text-[#181826] placeholder:text-[#76748E]"
                   />
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-medium text-[#4A6156] mb-1">
+                  <label className="block text-xs font-medium text-[#5A5872] mb-1">
                     Daily limit (m)
                   </label>
                   <input
@@ -300,12 +301,12 @@ export function Dashboard() {
                     max={240}
                     value={dailyLimit}
                     onChange={(e) => setDailyLimit(Number(e.target.value) || 15)}
-                    className="w-full rounded-xl bg-[#F7F5F0] border border-[#E4DFD3] px-3 py-2.5 text-sm tabular-nums"
+                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E6E4F0] px-3 py-2.5 text-sm tabular-nums"
                   />
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-medium text-[#4A6156] mb-1">
+                  <label className="block text-xs font-medium text-[#5A5872] mb-1">
                     Session nudge (m)
                   </label>
                   <input
@@ -314,12 +315,12 @@ export function Dashboard() {
                     max={120}
                     value={sessionNudge}
                     onChange={(e) => setSessionNudge(Number(e.target.value) || 5)}
-                    className="w-full rounded-xl bg-[#F7F5F0] border border-[#E4DFD3] px-3 py-2.5 text-sm tabular-nums"
+                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E6E4F0] px-3 py-2.5 text-sm tabular-nums"
                   />
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-medium text-[#4A6156] mb-1">
+                  <label className="block text-xs font-medium text-[#5A5872] mb-1">
                     Scroll sensitivity
                   </label>
                   <select
@@ -327,7 +328,7 @@ export function Dashboard() {
                     onChange={(e) =>
                       setSensitivity(e.target.value as ScrollSensitivity)
                     }
-                    className="w-full rounded-xl bg-[#F7F5F0] border border-[#E4DFD3] px-3 py-2.5 text-sm"
+                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E6E4F0] px-3 py-2.5 text-sm"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -338,7 +339,7 @@ export function Dashboard() {
                 <div className="md:col-span-1">
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-[#1F5E48] hover:bg-[#174937] text-white text-sm font-semibold cursor-pointer transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-[#6D4AFF] hover:bg-[#5B38E8] text-white text-sm font-semibold cursor-pointer transition-colors shadow-[0_2px_8px_rgba(109,74,255,0.22)]"
                     title="Add tracked site"
                   >
                     <Plus className="w-4 h-4" />
@@ -351,8 +352,8 @@ export function Dashboard() {
                 <div
                   className={`text-xs px-3.5 py-2.5 rounded-xl border ${
                     formMsg.type === 'error'
-                      ? 'bg-[#FDF2F0] border-[#EAB8AE] text-[#9E2A1B]'
-                      : 'bg-[#EEF6F2] border-[#B7D7C8] text-[#174937]'
+                      ? 'bg-[#FDF1F2] border-[#F1C2C7] text-[#A32937]'
+                      : 'bg-[#F2EEFF] border-[#DCD3FF] text-[#4C2EC4]'
                   }`}
                 >
                   {formMsg.text}
@@ -361,7 +362,7 @@ export function Dashboard() {
 
               {/* Quick Presets */}
               <div className="pt-2 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-[#4A6156] mr-1">Quick add:</span>
+                <span className="text-xs text-[#5A5872] mr-1">Quick add:</span>
                 {SITE_PRESETS.map((preset) => {
                   const alreadyAdded = state.trackedSites.some(
                     (s) =>
@@ -382,12 +383,12 @@ export function Dashboard() {
                       }
                       className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                         alreadyAdded
-                          ? 'bg-[#EFECE3] border-[#E4DFD3] text-[#687D72] cursor-default'
-                          : 'bg-white border-[#E4DFD3] text-[#14261E] hover:bg-[#EFECE3] cursor-pointer'
+                          ? 'bg-[#F3F2F8] border-[#E6E4F0] text-[#76748E] cursor-default'
+                          : 'bg-white border-[#E6E4F0] text-[#181826] hover:bg-[#F2EEFF] hover:border-[#DCD3FF] cursor-pointer'
                       }`}
                     >
                       {alreadyAdded ? (
-                        <Check className="w-3 h-3 text-[#1F5E48]" />
+                        <Check className="w-3 h-3 text-[#6D4AFF]" />
                       ) : (
                         <Plus className="w-3 h-3" />
                       )}
@@ -399,18 +400,18 @@ export function Dashboard() {
             </section>
 
             {/* Tracked Sites List */}
-            <section className="rounded-2xl bg-white border border-[#E4DFD3] overflow-hidden">
-              <div className="px-6 py-4 border-b border-[#E4DFD3] flex flex-wrap items-center justify-between gap-4">
+            <section className="rounded-2xl bg-white border border-[#E6E4F0] shadow-[0_4px_16px_rgba(24,22,42,0.05)] overflow-hidden">
+              <div className="px-6 py-4 border-b border-[#E6E4F0] flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-base font-semibold">
+                  <h2 className="text-base font-semibold text-[#181826]">
                     Watched Sites ({state.trackedSites.length})
                   </h2>
-                  <p className="text-xs text-[#4A6156]">
+                  <p className="text-xs text-[#5A5872]">
                     Opening any enabled site starts active awareness and scroll detection
                   </p>
                 </div>
 
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-[#14261E] cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-[#181826] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={state.settings.showAwarenessPill}
@@ -420,18 +421,18 @@ export function Dashboard() {
                       });
                       setState(next);
                     }}
-                    className="accent-[#1F5E48] w-4 h-4 rounded"
+                    className="accent-[#6D4AFF] w-4 h-4 rounded"
                   />
                   Show floating reminder pill on tracked sites
                 </label>
               </div>
 
               {state.trackedSites.length === 0 ? (
-                <div className="p-8 text-center text-sm text-[#4A6156]">
+                <div className="p-8 text-center text-sm text-[#5A5872]">
                   No sites watched yet. Add a URL or click a preset above to get started.
                 </div>
               ) : (
-                <div className="divide-y divide-[#EFECE3]">
+                <div className="divide-y divide-[#F3F2F8]">
                   {state.trackedSites.map((site) => {
                     const stats = todayMap[site.id];
                     const todaySec = stats?.activeSeconds ?? 0;
@@ -452,24 +453,24 @@ export function Dashboard() {
                               })
                             }
                             aria-label={`Enable tracking for ${site.displayName}`}
-                            className="accent-[#1F5E48] w-4 h-4 cursor-pointer"
+                            className="accent-[#6D4AFF] w-4 h-4 cursor-pointer"
                           />
                           <div>
-                            <div className="text-sm font-semibold flex items-center gap-2">
+                            <div className="text-sm font-semibold flex items-center gap-2 text-[#181826]">
                               <span>{site.displayName}</span>
-                              <span className="text-xs font-normal text-[#687D72]">
+                              <span className="text-xs font-normal text-[#76748E]">
                                 {site.domain}
                                 {site.pathPrefix ?? ''}
                               </span>
                             </div>
-                            <div className="text-xs text-[#4A6156] tabular-nums mt-0.5">
+                            <div className="text-xs text-[#5A5872] tabular-nums mt-0.5">
                               Today: {formatDuration(todaySec)} · ~{screens} screens scrolled
                             </div>
                           </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3 text-xs">
-                          <label className="flex items-center gap-1.5 text-[#4A6156]">
+                          <label className="flex items-center gap-1.5 text-[#5A5872]">
                             Daily
                             <input
                               type="number"
@@ -484,12 +485,12 @@ export function Dashboard() {
                                   ),
                                 })
                               }
-                              className="w-16 rounded-lg bg-[#F7F5F0] border border-[#E4DFD3] px-2 py-1 text-[#14261E] tabular-nums"
+                              className="w-16 rounded-lg bg-[#FAFAFC] border border-[#E6E4F0] px-2 py-1 text-[#181826] tabular-nums"
                             />
                             m
                           </label>
 
-                          <label className="flex items-center gap-1.5 text-[#4A6156]">
+                          <label className="flex items-center gap-1.5 text-[#5A5872]">
                             Session
                             <input
                               type="number"
@@ -504,7 +505,7 @@ export function Dashboard() {
                                   ),
                                 })
                               }
-                              className="w-16 rounded-lg bg-[#F7F5F0] border border-[#E4DFD3] px-2 py-1 text-[#14261E] tabular-nums"
+                              className="w-16 rounded-lg bg-[#FAFAFC] border border-[#E6E4F0] px-2 py-1 text-[#181826] tabular-nums"
                             />
                             m
                           </label>
@@ -518,7 +519,7 @@ export function Dashboard() {
                               })
                             }
                             aria-label={`Scroll sensitivity for ${site.displayName}`}
-                            className="rounded-lg bg-[#F7F5F0] border border-[#E4DFD3] px-2.5 py-1 text-[#14261E]"
+                            className="rounded-lg bg-[#FAFAFC] border border-[#E6E4F0] px-2.5 py-1 text-[#181826]"
                           >
                             <option value="low">Low sensitivity</option>
                             <option value="medium">Medium sensitivity</option>
@@ -528,7 +529,7 @@ export function Dashboard() {
                           <button
                             type="button"
                             onClick={() => handleSiteRemove(site.id)}
-                            className="p-1.5 rounded-lg text-[#687D72] hover:text-[#C84B31] hover:bg-[#FDF2F0] cursor-pointer transition-colors"
+                            className="p-1.5 rounded-lg text-[#76748E] hover:text-[#C83E4D] hover:bg-[#FDF1F2] cursor-pointer transition-colors"
                             title={`Remove ${site.displayName}`}
                           >
                             <Trash2 className="w-4 h-4" />

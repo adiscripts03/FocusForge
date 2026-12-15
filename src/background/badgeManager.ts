@@ -2,13 +2,13 @@ import { formatBadgeTime } from '../shared/analytics';
 import type { NudgeTier } from '../shared/types';
 
 const BADGE_COLORS: Record<NudgeTier | 'paused' | 'idle', string> = {
-  none: '#4A6156',
-  awareness: '#1F5E48',
-  soft_nudge: '#C97A16',
-  pause_overlay: '#C84B31',
-  escalated: '#9E2A1B',
-  paused: '#6B7280',
-  idle: '#4A6156',
+  none: '#5A5872',
+  awareness: '#6D4AFF',
+  soft_nudge: '#B86B11',
+  pause_overlay: '#C83E4D',
+  escalated: '#A32937',
+  paused: '#76748E',
+  idle: '#5A5872',
 };
 
 export async function updateTabBadge(params: {
@@ -34,7 +34,7 @@ export async function updateTabBadge(params: {
         const mins = Math.max(1, Math.ceil(focusRemainingSeconds / 60));
         await chrome.action.setBadgeText({ text: `${mins}m`, tabId });
         await chrome.action.setBadgeBackgroundColor({
-          color: '#1F5E48',
+          color: '#6D4AFF',
           tabId,
         });
         return;

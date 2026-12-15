@@ -9,13 +9,13 @@ export interface IntentInterventionCallbacks {
   onDismiss: () => void;
 }
 
-const HOST_ID = 'doomscroll-guardian-intent-host';
+const HOST_ID = 'focusforge-intent-host';
 
 const INTERVENTION_STYLES = `
   :host {
     all: initial;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: #F7F5F0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    color: #181826;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -31,7 +31,7 @@ const INTERVENTION_STYLES = `
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: rgba(13, 24, 19, 0.82);
+    background: rgba(24, 24, 38, 0.45);
     backdrop-filter: blur(8px);
     animation: dg-fade 220ms ease-out;
   }
@@ -50,11 +50,11 @@ const INTERVENTION_STYLES = `
     width: 100%;
     max-width: 472px;
     padding: 24px;
-    border-radius: 18px;
-    background: #14221C;
-    border: 1px solid rgba(229, 154, 43, 0.45);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
-    color: #F7F5F0;
+    border-radius: 20px;
+    background: #FFFFFF;
+    border: 1px solid #DCD3FF;
+    box-shadow: 0 24px 64px rgba(24, 22, 42, 0.18), 0 6px 18px rgba(109, 74, 255, 0.08);
+    color: #181826;
   }
 
   .dg-intent-top {
@@ -75,9 +75,9 @@ const INTERVENTION_STYLES = `
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: rgba(229, 154, 43, 0.16);
-    border: 1px solid rgba(229, 154, 43, 0.36);
-    color: #F5B952;
+    background: #F2EEFF;
+    border: 1px solid #DCD3FF;
+    color: #6D4AFF;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -90,13 +90,13 @@ const INTERVENTION_STYLES = `
     font-weight: 650;
     letter-spacing: -0.02em;
     line-height: 1.25;
-    color: #F7F5F0;
+    color: #181826;
   }
 
   .dg-intent-sub {
     margin: 4px 0 0 0;
     font-size: 12.5px;
-    color: #B7C4BC;
+    color: #5A5872;
     font-variant-numeric: tabular-nums;
   }
 
@@ -104,7 +104,7 @@ const INTERVENTION_STYLES = `
     appearance: none;
     background: transparent;
     border: none;
-    color: #9FB1A7;
+    color: #76748E;
     cursor: pointer;
     font-size: 18px;
     line-height: 1;
@@ -113,36 +113,36 @@ const INTERVENTION_STYLES = `
   }
 
   .dg-close-x:hover {
-    color: #F7F5F0;
-    background: rgba(255, 255, 255, 0.08);
+    color: #181826;
+    background: #F3F2F8;
   }
 
   .dg-box {
     padding: 12px 14px;
     border-radius: 12px;
-    background: rgba(247, 245, 240, 0.06);
-    border: 1px solid rgba(247, 245, 240, 0.1);
+    background: #FAFAFC;
+    border: 1px solid #E6E4F0;
     margin-bottom: 12px;
   }
 
   .dg-box-label {
     font-size: 11px;
-    color: #9FB1A7;
+    color: #76748E;
     margin-bottom: 4px;
   }
 
   .dg-box-text {
     font-size: 13.5px;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.42;
-    color: #F7F5F0;
+    color: #181826;
     margin: 0;
   }
 
   .dg-reason {
     font-size: 12.5px;
     line-height: 1.45;
-    color: #CBD6CF;
+    color: #5A5872;
     margin: 0 0 16px 0;
   }
 
@@ -170,14 +170,15 @@ const INTERVENTION_STYLES = `
   }
 
   .dg-btn-primary {
-    background: #F7F5F0;
-    color: #14221C;
+    background: #6D4AFF;
+    color: #FFFFFF;
     padding: 11px 16px;
     font-size: 13.5px;
+    box-shadow: 0 4px 14px rgba(109, 74, 255, 0.25);
   }
 
   .dg-btn-primary:hover {
-    background: #EAE5D9;
+    background: #5B38E8;
   }
 
   .dg-btn-row {
@@ -187,29 +188,30 @@ const INTERVENTION_STYLES = `
   }
 
   .dg-btn-secondary {
-    background: rgba(247, 245, 240, 0.1);
-    color: #F7F5F0;
+    background: #F3F2F8;
+    color: #181826;
   }
 
   .dg-btn-secondary:hover {
-    background: rgba(247, 245, 240, 0.16);
+    background: #E8E5F4;
   }
 
   .dg-btn-ghost {
     background: transparent;
-    color: #CBD6CF;
-    border: 1px solid rgba(247, 245, 240, 0.16);
+    color: #5A5872;
+    border: 1px solid #E6E4F0;
   }
 
   .dg-btn-ghost:hover {
-    color: #F7F5F0;
-    border-color: rgba(247, 245, 240, 0.3);
+    color: #181826;
+    background: #FAFAFC;
+    border-color: #D2CEE3;
   }
 
   .dg-edit-wrap {
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid rgba(247, 245, 240, 0.1);
+    border-top: 1px solid #E6E4F0;
     display: flex;
     gap: 8px;
   }
@@ -218,9 +220,9 @@ const INTERVENTION_STYLES = `
     flex: 1;
     min-width: 0;
     border-radius: 8px;
-    border: 1px solid rgba(247, 245, 240, 0.22);
-    background: rgba(12, 20, 17, 0.8);
-    color: #F7F5F0;
+    border: 1px solid #DCD3FF;
+    background: #FAFAFC;
+    color: #181826;
     padding: 8px 10px;
     font-size: 12.5px;
     font-family: inherit;

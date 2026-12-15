@@ -1,8 +1,8 @@
 {
-  "name": "doomscroll-guardian",
+  "name": "focusforge",
   "version": "0.1.0",
   "private": true,
-  "description": "Intelligent distraction guardian that detects doomscrolling on user-selected sites and introduces gentle mindful interventions.",
+  "description": "FocusForge Chrome extension — active intent sessions, gentle distraction nudges, and weekly focus analytics.",
   "type": "module",
   "scripts": {
     "dev": "vite",

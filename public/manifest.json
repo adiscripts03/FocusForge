@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Doomscroll Guardian",
+  "name": "FocusForge",
   "version": "0.1.0",
-  "description": "Intelligent distraction guardian that detects mindless scrolling on your chosen sites and introduces gentle mindful interventions.",
+  "description": "FocusForge helps students and remote workers stay intentional with active Focus Sessions, gentle scroll-aware nudges, and weekly focus analytics.",
   "permissions": [
     "storage",
     "tabs",
@@ -15,7 +15,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Doomscroll Guardian",
+    "default_title": "FocusForge",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

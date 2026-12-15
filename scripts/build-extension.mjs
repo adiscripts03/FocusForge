@@ -7,10 +7,7 @@ const root = resolve(import.meta.dirname, '..');
 const distDir = resolve(root, 'dist');
 
 async function main() {
-  // 1. Ensure extension PNG icons exist
-  execSync('node scripts/generate-icons.mjs', { cwd: root, stdio: 'inherit' });
-
-  // 2. Build popup.html and dashboard.html with Vite (also copies public/ into dist/)
+  // 1. Build popup.html and dashboard.html with Vite (also copies public/ into dist/)
   execSync('npx vite build', { cwd: root, stdio: 'inherit' });
 
   if (!existsSync(distDir)) {
@@ -41,7 +38,7 @@ async function main() {
 
   // 5. Ensure manifest.json is copied cleanly
   cpSync(resolve(root, 'public/manifest.json'), resolve(distDir, 'manifest.json'));
-  console.log('✓ Doomscroll Guardian extension built cleanly into dist/');
+  console.log('✓ FocusForge extension built cleanly into dist/');
 }
 
 main().catch((err) => {

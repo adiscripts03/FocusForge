@@ -109,7 +109,7 @@ export function FocusSessionForm({
     setError(null);
 
     if (intention.trim().length < 3) {
-      setError('Tell Doomscroll Guardian what you plan to accomplish first.');
+      setError('Tell FocusForge what you plan to accomplish first.');
       return;
     }
 
@@ -156,11 +156,11 @@ export function FocusSessionForm({
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="dg-focus-intention"
-            className="text-xs font-semibold text-[#14261E]"
+            className="text-xs font-semibold text-[#181826]"
           >
             What are you planning to accomplish?
           </label>
-          <span className="text-[11px] text-[#687D72]">
+          <span className="text-[11px] text-[#76748E]">
             Guides intent matching
           </span>
         </div>
@@ -174,13 +174,13 @@ export function FocusSessionForm({
             if (error) setError(null);
           }}
           placeholder="e.g. Understand Dynamic Programming and solve 3 LeetCode problems."
-          className="w-full rounded-xl bg-white border border-[#E4DFD3] px-3.5 py-2.5 text-sm text-[#14261E] placeholder:text-[#687D72] resize-none leading-relaxed"
+          className="w-full rounded-xl bg-white border border-[#E6E4F0] px-3.5 py-2.5 text-sm text-[#181826] placeholder:text-[#76748E] resize-none leading-relaxed shadow-[0_1px_2px_rgba(24,22,42,0.03)]"
         />
 
         {!compact && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-[#4A6156] inline-flex items-center gap-1 mr-1">
-              <Sparkles className="w-3 h-3 text-[#C97A16]" />
+            <span className="text-[11px] text-[#5A5872] inline-flex items-center gap-1 mr-1">
+              <Sparkles className="w-3 h-3 text-[#6D4AFF]" />
               Examples:
             </span>
             {INTENTION_EXAMPLES.slice(0, 3).map((ex) => (
@@ -188,7 +188,7 @@ export function FocusSessionForm({
                 key={ex}
                 type="button"
                 onClick={() => setIntention(ex)}
-                className="text-[11px] px-2.5 py-1 rounded-full bg-[#EFECE3] hover:bg-[#E4DFD3] text-[#14261E] cursor-pointer transition-colors"
+                className="text-[11px] px-2.5 py-1 rounded-full bg-[#F3F2F8] hover:bg-[#E8E5F4] text-[#181826] cursor-pointer transition-colors"
               >
                 {ex}
               </button>
@@ -202,12 +202,12 @@ export function FocusSessionForm({
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="dg-focus-website"
-            className="text-xs font-semibold text-[#14261E] inline-flex items-center gap-1.5"
+            className="text-xs font-semibold text-[#181826] inline-flex items-center gap-1.5"
           >
-            <Globe className="w-3.5 h-3.5 text-[#1F5E48]" />
+            <Globe className="w-3.5 h-3.5 text-[#6D4AFF]" />
             Websites for this task
           </label>
-          <span className="text-[11px] text-[#687D72]">
+          <span className="text-[11px] text-[#76748E]">
             Context helper, not a strict lock
           </span>
         </div>
@@ -228,12 +228,12 @@ export function FocusSessionForm({
               }
             }}
             placeholder="leetcode.com, youtube.com, github.com"
-            className="flex-1 min-w-0 rounded-xl bg-white border border-[#E4DFD3] px-3 py-2 text-xs text-[#14261E] placeholder:text-[#687D72]"
+            className="flex-1 min-w-0 rounded-xl bg-white border border-[#E6E4F0] px-3 py-2 text-xs text-[#181826] placeholder:text-[#76748E] shadow-[0_1px_2px_rgba(24,22,42,0.03)]"
           />
           <button
             type="button"
             onClick={handleAddWebsite}
-            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#EFECE3] hover:bg-[#E4DFD3] text-[#14261E] text-xs font-semibold cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#F3F2F8] hover:bg-[#E8E5F4] text-[#181826] text-xs font-semibold cursor-pointer transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             Add
@@ -245,14 +245,14 @@ export function FocusSessionForm({
             {websites.map((site) => (
               <span
                 key={site}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E4DFD3] text-xs font-medium text-[#14261E]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E6E4F0] text-xs font-medium text-[#181826] shadow-[0_1px_2px_rgba(24,22,42,0.03)]"
               >
                 {site}
                 <button
                   type="button"
                   onClick={() => handleRemoveWebsite(site)}
                   aria-label={`Remove ${site}`}
-                  className="text-[#687D72] hover:text-[#C84B31] cursor-pointer"
+                  className="text-[#76748E] hover:text-[#C83E4D] cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -260,7 +260,7 @@ export function FocusSessionForm({
             ))}
           </div>
         ) : (
-          <p className="text-[11px] text-[#687D72]">
+          <p className="text-[11px] text-[#76748E]">
             Optional: add sites you plan to use. Useful outside sites (like Stack Overflow or docs) are never blocked.
           </p>
         )}
@@ -269,11 +269,11 @@ export function FocusSessionForm({
       {/* C. Session Duration */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-[#14261E] inline-flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-[#1F5E48]" />
+          <span className="text-xs font-semibold text-[#181826] inline-flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-[#6D4AFF]" />
             Session duration
           </span>
-          <span className="text-xs font-semibold text-[#1F5E48] tabular-nums">
+          <span className="text-xs font-semibold text-[#6D4AFF] tabular-nums">
             {selectedDuration} minutes
           </span>
         </div>
@@ -286,8 +286,8 @@ export function FocusSessionForm({
               onClick={() => setDurationPreset(mins)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold tabular-nums border cursor-pointer transition-colors ${
                 durationPreset === mins
-                  ? 'bg-[#14261E] border-[#14261E] text-[#F7F5F0]'
-                  : 'bg-white border-[#E4DFD3] text-[#14261E] hover:bg-[#EFECE3]'
+                  ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white shadow-[0_2px_8px_rgba(109,74,255,0.22)]'
+                  : 'bg-white border-[#E6E4F0] text-[#181826] hover:bg-[#F3F2F8]'
               }`}
             >
               {mins}m
@@ -298,8 +298,8 @@ export function FocusSessionForm({
             onClick={() => setDurationPreset('custom')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
               durationPreset === 'custom'
-                ? 'bg-[#14261E] border-[#14261E] text-[#F7F5F0]'
-                : 'bg-white border-[#E4DFD3] text-[#14261E] hover:bg-[#EFECE3]'
+                ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white shadow-[0_2px_8px_rgba(109,74,255,0.22)]'
+                : 'bg-white border-[#E6E4F0] text-[#181826] hover:bg-[#F3F2F8]'
             }`}
           >
             Custom
@@ -312,7 +312,7 @@ export function FocusSessionForm({
               value={customMinutes}
               onChange={(e) => setCustomMinutes(Number(e.target.value) || 5)}
               aria-label="Custom session minutes"
-              className="w-20 rounded-lg bg-white border border-[#E4DFD3] px-2.5 py-1 text-xs font-semibold tabular-nums"
+              className="w-20 rounded-lg bg-white border border-[#E6E4F0] px-2.5 py-1 text-xs font-semibold tabular-nums"
             />
           )}
         </div>
@@ -320,8 +320,8 @@ export function FocusSessionForm({
 
       {/* D. Intervention Preference */}
       <div className="space-y-2">
-        <span className="text-xs font-semibold text-[#14261E] inline-flex items-center gap-1.5">
-          <Shield className="w-3.5 h-3.5 text-[#1F5E48]" />
+        <span className="text-xs font-semibold text-[#181826] inline-flex items-center gap-1.5">
+          <Shield className="w-3.5 h-3.5 text-[#6D4AFF]" />
           Intervention preference
         </span>
 
@@ -336,15 +336,15 @@ export function FocusSessionForm({
                   onClick={() => setInterventionMode(mode)}
                   className={`text-left p-2.5 rounded-xl border cursor-pointer transition-colors ${
                     active
-                      ? 'bg-[#EEF6F2] border-[#1F5E48] text-[#14261E]'
-                      : 'bg-white border-[#E4DFD3] text-[#4A6156] hover:bg-[#EFECE3]'
+                      ? 'bg-[#F2EEFF] border-[#C4B5FD] text-[#181826]'
+                      : 'bg-white border-[#E6E4F0] text-[#5A5872] hover:bg-[#F3F2F8]'
                   }`}
                 >
-                  <div className="text-xs font-semibold text-[#14261E]">
+                  <div className="text-xs font-semibold text-[#181826]">
                     {MODE_DESCRIPTIONS[mode].label}
                   </div>
                   {!compact && (
-                    <div className="text-[11px] text-[#4A6156] mt-0.5 leading-snug">
+                    <div className="text-[11px] text-[#5A5872] mt-0.5 leading-snug">
                       {MODE_DESCRIPTIONS[mode].desc}
                     </div>
                   )}
@@ -355,18 +355,18 @@ export function FocusSessionForm({
         </div>
 
         {compact && (
-          <p className="text-[11px] text-[#4A6156]">
+          <p className="text-[11px] text-[#5A5872]">
             {MODE_DESCRIPTIONS[interventionMode].desc}
           </p>
         )}
 
         {interventionMode === 'strict' && (
-          <label className="flex items-start gap-2 p-2.5 rounded-xl bg-[#FFF6EB] border border-[#E9C99B] text-xs text-[#6E4209] cursor-pointer">
+          <label className="flex items-start gap-2 p-2.5 rounded-xl bg-[#FFF7EB] border border-[#F1D5A8] text-xs text-[#7B4608] cursor-pointer">
             <input
               type="checkbox"
               checked={strictBlockingEnabled}
               onChange={(e) => setStrictBlockingEnabled(e.target.checked)}
-              className="mt-0.5 accent-[#C97A16]"
+              className="mt-0.5 accent-[#6D4AFF]"
             />
             <span>
               Confirm temporary blocking on strong distractions until I return to work or override.
@@ -376,13 +376,13 @@ export function FocusSessionForm({
       </div>
 
       {error && (
-        <div className="text-xs px-3 py-2 rounded-xl bg-[#FDF2F0] border border-[#EAB8AE] text-[#9E2A1B]">
+        <div className="text-xs px-3 py-2 rounded-xl bg-[#FDF1F2] border border-[#F1C2C7] text-[#A32937]">
           {error}
         </div>
       )}
 
       {confirmReplace && existingSession && (
-        <div className="p-3 rounded-xl bg-[#FFF6EB] border border-[#E9C99B] text-xs text-[#6E4209] space-y-2">
+        <div className="p-3 rounded-xl bg-[#FFF7EB] border border-[#F1D5A8] text-xs text-[#7B4608] space-y-2">
           <div className="flex items-center gap-1.5 font-semibold">
             <AlertTriangle className="w-3.5 h-3.5" />
             A focus session is already active
@@ -398,7 +398,7 @@ export function FocusSessionForm({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3.5 py-2.5 rounded-xl bg-white border border-[#E4DFD3] hover:bg-[#EFECE3] text-xs font-semibold text-[#14261E] cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl bg-white border border-[#E6E4F0] hover:bg-[#F3F2F8] text-xs font-semibold text-[#181826] cursor-pointer"
           >
             Cancel
           </button>
@@ -406,7 +406,7 @@ export function FocusSessionForm({
         <button
           type="submit"
           disabled={submitting}
-          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1F5E48] hover:bg-[#174937] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer transition-colors"
+          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#6D4AFF] hover:bg-[#5B38E8] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer transition-colors shadow-[0_4px_14px_rgba(109,74,255,0.25)]"
         >
           <Play className="w-4 h-4" />
           {confirmReplace ? 'Replace & Start Focus Session' : 'Start Focus Session'}

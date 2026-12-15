@@ -8,13 +8,13 @@ export interface OverlayCallbacks {
   onOpenDashboard: () => void;
 }
 
-const HOST_ID = 'doomscroll-guardian-shadow-host';
+const HOST_ID = 'focusforge-shadow-host';
 
 const SHADOW_STYLES = `
   :host {
     all: initial;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: #F7F5F0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    color: #181826;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -32,10 +32,10 @@ const SHADOW_STYLES = `
     gap: 10px;
     padding: 9px 14px;
     border-radius: 999px;
-    background: rgba(17, 29, 24, 0.94);
-    border: 1px solid rgba(247, 245, 240, 0.14);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-    color: #F7F5F0;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #E6E4F0;
+    box-shadow: 0 10px 28px rgba(24, 22, 42, 0.12), 0 2px 6px rgba(24, 22, 42, 0.05);
+    color: #181826;
     font-size: 12.5px;
     line-height: 1.3;
     transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
@@ -43,7 +43,8 @@ const SHADOW_STYLES = `
   }
 
   .dg-pill--warn {
-    border-color: rgba(229, 154, 43, 0.55);
+    border-color: #E9C99B;
+    background: #FFFDF9;
   }
 
   .dg-pill-dot {
@@ -51,11 +52,11 @@ const SHADOW_STYLES = `
     height: 8px;
     border-radius: 50%;
     flex-shrink: 0;
-    background: #34D399;
+    background: #6D4AFF;
   }
 
   .dg-pill--warn .dg-pill-dot {
-    background: #E59A2B;
+    background: #B86B11;
   }
 
   .dg-pill-text {
@@ -68,17 +69,18 @@ const SHADOW_STYLES = `
 
   .dg-pill-site {
     font-weight: 600;
+    color: #181826;
   }
 
   .dg-pill-muted {
-    color: #B7C4BC;
+    color: #5A5872;
   }
 
   .dg-icon-btn {
     appearance: none;
     background: transparent;
     border: none;
-    color: #B7C4BC;
+    color: #76748E;
     cursor: pointer;
     padding: 2px 4px;
     font-size: 14px;
@@ -87,8 +89,8 @@ const SHADOW_STYLES = `
   }
 
   .dg-icon-btn:hover {
-    color: #F7F5F0;
-    background: rgba(255, 255, 255, 0.08);
+    color: #181826;
+    background: #F3F2F8;
   }
 
   .dg-toast {
@@ -96,14 +98,14 @@ const SHADOW_STYLES = `
     right: 18px;
     bottom: 66px;
     z-index: 2147483646;
-    width: 348px;
+    width: 356px;
     max-width: calc(100vw - 36px);
     padding: 16px 18px;
-    border-radius: 14px;
-    background: #13201A;
-    border: 1px solid rgba(229, 154, 43, 0.45);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
-    color: #F7F5F0;
+    border-radius: 16px;
+    background: #FFFFFF;
+    border: 1px solid #DCD3FF;
+    box-shadow: 0 18px 42px rgba(24, 22, 42, 0.14), 0 4px 12px rgba(109, 74, 255, 0.08);
+    color: #181826;
     animation: dg-rise 260ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -120,16 +122,20 @@ const SHADOW_STYLES = `
     align-items: center;
     gap: 8px;
     font-size: 14px;
-    font-weight: 600;
-    color: #F7F5F0;
+    font-weight: 650;
+    color: #181826;
     margin: 0;
+  }
+
+  .dg-toast-title svg {
+    color: #6D4AFF;
   }
 
   .dg-toast-body {
     margin: 0 0 12px 0;
     font-size: 13px;
     line-height: 1.48;
-    color: #CBD6CF;
+    color: #5A5872;
     font-variant-numeric: tabular-nums;
   }
 
@@ -147,7 +153,7 @@ const SHADOW_STYLES = `
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: rgba(12, 20, 17, 0.78);
+    background: rgba(24, 24, 38, 0.42);
     backdrop-filter: blur(8px);
     animation: dg-fade 240ms ease-out;
   }
@@ -156,11 +162,11 @@ const SHADOW_STYLES = `
     width: 100%;
     max-width: 456px;
     padding: 28px;
-    border-radius: 18px;
-    background: #14221C;
-    border: 1px solid rgba(247, 245, 240, 0.14);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
-    color: #F7F5F0;
+    border-radius: 20px;
+    background: #FFFFFF;
+    border: 1px solid #E6E4F0;
+    box-shadow: 0 24px 64px rgba(24, 22, 42, 0.18), 0 6px 18px rgba(109, 74, 255, 0.08);
+    color: #181826;
     animation: dg-rise 280ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -175,9 +181,9 @@ const SHADOW_STYLES = `
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: rgba(229, 154, 43, 0.16);
-    border: 1px solid rgba(229, 154, 43, 0.35);
-    color: #F5B952;
+    background: #F2EEFF;
+    border: 1px solid #DCD3FF;
+    color: #6D4AFF;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -185,9 +191,9 @@ const SHADOW_STYLES = `
   }
 
   .dg-modal-badge--escalated {
-    background: rgba(200, 75, 49, 0.18);
-    border-color: rgba(200, 75, 49, 0.42);
-    color: #F07B63;
+    background: #FDF1F2;
+    border-color: #F1C2C7;
+    color: #C83E4D;
   }
 
   .dg-modal h2 {
@@ -196,14 +202,14 @@ const SHADOW_STYLES = `
     font-weight: 650;
     letter-spacing: -0.02em;
     line-height: 1.25;
-    color: #F7F5F0;
+    color: #181826;
   }
 
   .dg-modal p {
     margin: 8px 0 0 0;
     font-size: 14px;
     line-height: 1.52;
-    color: #CBD6CF;
+    color: #5A5872;
   }
 
   .dg-stats-row {
@@ -213,21 +219,21 @@ const SHADOW_STYLES = `
     margin: 18px 0;
     padding: 12px;
     border-radius: 12px;
-    background: rgba(247, 245, 240, 0.05);
-    border: 1px solid rgba(247, 245, 240, 0.08);
+    background: #FAFAFC;
+    border: 1px solid #E6E4F0;
     font-variant-numeric: tabular-nums;
   }
 
   .dg-stat-label {
     font-size: 11px;
-    color: #9FB1A7;
+    color: #76748E;
     margin-bottom: 3px;
   }
 
   .dg-stat-val {
     font-size: 15px;
     font-weight: 600;
-    color: #F7F5F0;
+    color: #181826;
   }
 
   .dg-btn {
@@ -252,46 +258,48 @@ const SHADOW_STYLES = `
   }
 
   .dg-btn-primary {
-    background: #F7F5F0;
-    color: #14221C;
+    background: #6D4AFF;
+    color: #FFFFFF;
     width: 100%;
     padding: 12px 16px;
     font-size: 14px;
+    box-shadow: 0 4px 14px rgba(109, 74, 255, 0.25);
   }
 
   .dg-btn-primary:hover:not(:disabled) {
-    background: #EAE5D9;
+    background: #5B38E8;
   }
 
   .dg-btn-secondary {
-    background: rgba(247, 245, 240, 0.1);
-    color: #F7F5F0;
+    background: #F3F2F8;
+    color: #181826;
   }
 
   .dg-btn-secondary:hover:not(:disabled) {
-    background: rgba(247, 245, 240, 0.16);
+    background: #E8E5F4;
   }
 
   .dg-btn-ghost {
     background: transparent;
-    color: #B7C4BC;
-    border: 1px solid rgba(247, 245, 240, 0.14);
+    color: #5A5872;
+    border: 1px solid #E6E4F0;
   }
 
   .dg-btn-ghost:hover:not(:disabled) {
-    color: #F7F5F0;
-    border-color: rgba(247, 245, 240, 0.28);
+    color: #181826;
+    background: #FAFAFC;
+    border-color: #D2CEE3;
   }
 
   .dg-intents {
     margin-top: 14px;
     padding-top: 14px;
-    border-top: 1px solid rgba(247, 245, 240, 0.1);
+    border-top: 1px solid #E6E4F0;
   }
 
   .dg-intents-label {
     font-size: 12px;
-    color: #9FB1A7;
+    color: #5A5872;
     margin-bottom: 8px;
   }
 
@@ -304,9 +312,9 @@ const SHADOW_STYLES = `
 
   .dg-chip {
     appearance: none;
-    background: rgba(247, 245, 240, 0.06);
-    border: 1px solid rgba(247, 245, 240, 0.14);
-    color: #CBD6CF;
+    background: #FAFAFC;
+    border: 1px solid #E6E4F0;
+    color: #5A5872;
     border-radius: 999px;
     padding: 5px 11px;
     font-size: 12px;
@@ -315,9 +323,10 @@ const SHADOW_STYLES = `
   }
 
   .dg-chip[data-active="true"] {
-    background: rgba(229, 154, 43, 0.2);
-    border-color: #E59A2B;
-    color: #F7F5F0;
+    background: #F2EEFF;
+    border-color: #6D4AFF;
+    color: #4C2EC4;
+    font-weight: 600;
   }
 
   .dg-breather-box {
@@ -327,18 +336,18 @@ const SHADOW_STYLES = `
     gap: 12px;
     padding: 12px 14px;
     border-radius: 12px;
-    background: rgba(52, 211, 153, 0.09);
-    border: 1px solid rgba(52, 211, 153, 0.28);
+    background: #F2EEFF;
+    border: 1px solid #DCD3FF;
     margin-bottom: 14px;
     font-size: 13px;
-    color: #D9F2E6;
+    color: #4C2EC4;
   }
 
   .dg-breath-ring {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    border: 2px solid #34D399;
+    border: 2px solid #6D4AFF;
     animation: dg-breathe 4s ease-in-out infinite;
     flex-shrink: 0;
   }
@@ -471,7 +480,7 @@ export class NudgeOverlayManager {
               <span class="dg-pill-site">${this.escape(site.displayName)} tracked</span>
               <span class="dg-pill-muted">· ${formatDuration(status.todaySeconds)} / ${site.dailyLimitMinutes}m</span>
             </div>
-            <button class="dg-icon-btn" data-action="dashboard" title="Open Doomscroll Guardian">⚙</button>
+            <button class="dg-icon-btn" data-action="dashboard" title="Open FocusForge">⚙</button>
             <button class="dg-icon-btn" data-action="hide-pill" title="Hide pill on this tab">×</button>
           </div>
         `;
@@ -570,7 +579,7 @@ export class NudgeOverlayManager {
     const breatherActive = this.breatherRemaining > 0;
 
     this.modalContainer.innerHTML = `
-      <div class="dg-backdrop" role="dialog" aria-modal="true" aria-label="Doomscroll Guardian Pause">
+      <div class="dg-backdrop" role="dialog" aria-modal="true" aria-label="FocusForge Pause">
         <div class="dg-modal">
           <div class="dg-modal-header">
             <div class="dg-modal-badge ${isEscalated ? 'dg-modal-badge--escalated' : ''}">
