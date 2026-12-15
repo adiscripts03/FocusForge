@@ -250,7 +250,21 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage) => {
     refreshStatus();
     if (hasActiveFocusSession) {
       sendFocusHeartbeat();
+      // YouTube and similar SPAs update video title DOM slightly after URL changes
+      window.setTimeout(() => {
+        if (hasActiveFocusSession) sendFocusHeartbeat();
+      }, 900);
     }
+  }
+});
+
+// Listen for YouTube SPA finish event so switching videos re-evaluates immediately
+window.addEventListener('yt-navigate-finish', () => {
+  if (hasActiveFocusSession) {
+    intentOverlay.clear();
+    window.setTimeout(() => {
+      if (hasActiveFocusSession) sendFocusHeartbeat();
+    }, 450);
   }
 });
 
@@ -268,7 +282,21 @@ document.addEventListener('visibilitychange', () => {
     refreshStatus();
     if (hasActiveFocusSession) {
       sendFocusHeartbeat();
+      // YouTube and similar SPAs update video title DOM slightly after URL changes
+      window.setTimeout(() => {
+        if (hasActiveFocusSession) sendFocusHeartbeat();
+      }, 900);
     }
+  }
+});
+
+// Listen for YouTube SPA finish event so switching videos re-evaluates immediately
+window.addEventListener('yt-navigate-finish', () => {
+  if (hasActiveFocusSession) {
+    intentOverlay.clear();
+    window.setTimeout(() => {
+      if (hasActiveFocusSession) sendFocusHeartbeat();
+    }, 450);
   }
 });
 

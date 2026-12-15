@@ -29,6 +29,7 @@ export const FOCUS_END_ALARM = 'guardian_focus_end';
 
 interface FocusRuntimeCache {
   suspiciousDomain: string | null;
+  suspiciousUrl: string | null;
   suspiciousStartedAt: number | null;
   suspiciousSeconds: number;
   lastHeartbeatAt: number | null;
@@ -40,6 +41,7 @@ interface FocusRuntimeCache {
 
 const EMPTY_RUNTIME: FocusRuntimeCache = {
   suspiciousDomain: null,
+  suspiciousUrl: null,
   suspiciousStartedAt: null,
   suspiciousSeconds: 0,
   lastHeartbeatAt: null,
@@ -53,9 +55,9 @@ const THRESHOLDS: Record<
   InterventionMode,
   { possibleSec: number; strongSec: number; cooldownSec: number }
 > = {
-  gentle: { possibleSec: 90, strongSec: 45, cooldownSec: 180 },
-  balanced: { possibleSec: 45, strongSec: 20, cooldownSec: 90 },
-  strict: { possibleSec: 25, strongSec: 10, cooldownSec: 45 },
+  gentle: { possibleSec: 25, strongSec: 10, cooldownSec: 90 },
+  balanced: { possibleSec: 5, strongSec: 0, cooldownSec: 45 },
+  strict: { possibleSec: 0, strongSec: 0, cooldownSec: 20 },
 };
 
 async function getRuntimeCache(): Promise<FocusRuntimeCache> {
@@ -281,7 +283,8 @@ function buildInterventionPayload(params: {
     strictBlockActive:
       session.interventionMode === 'strict' &&
       session.strictBlockingEnabled &&
-      match.classification === 'STRONG_DISTRACTION',
+      (match.classification === 'STRONG_DISTRACTION' ||
+        match.classification === 'POSSIBLE_DISTRACTION'),
     canSwitchToRelevantTab,
     fallbackWorkspaceUrl,
   };
@@ -297,9 +300,11 @@ export async function processFocusHeartbeat(params: {
   tabId: number;
   context: PageContextSnapshot;
   isActiveAndFocused: boolean;
+  triggerInterventions?: boolean;
   now?: number;
 }): Promise<ActiveFocusLiveStatus> {
   const now = params.now ?? Date.now();
+  const allowTrigger = params.triggerInterventions ?? true;
   const active = await ensureFocusSessionLifecycle(now);
 
   if (!active || active.status !== 'active') {
@@ -335,17 +340,21 @@ export async function processFocusHeartbeat(params: {
   const inGracePeriod = now < graceUntil;
 
   if (params.isActiveAndFocused) {
+    let isNewSuspiciousUrl = false;
     if (isSuspicious && !inGracePeriod) {
-      if (cache.suspiciousDomain === params.context.domain) {
+      if (cache.suspiciousUrl === params.context.url) {
         cache.suspiciousSeconds += elapsedSec;
       } else {
+        isNewSuspiciousUrl = true;
         cache.suspiciousDomain = params.context.domain;
+        cache.suspiciousUrl = params.context.url;
         cache.suspiciousStartedAt = now;
         cache.suspiciousSeconds = elapsedSec;
         cache.activeInterventionEpisodeId = null;
       }
     } else {
       cache.suspiciousDomain = null;
+      cache.suspiciousUrl = null;
       cache.suspiciousStartedAt = null;
       cache.suspiciousSeconds = 0;
       cache.activeInterventionEpisodeId = null;
@@ -358,9 +367,12 @@ export async function processFocusHeartbeat(params: {
         : modeCfg.possibleSec;
 
     const cooldownPassed =
-      !active.lastWarningAt || now - active.lastWarningAt >= modeCfg.cooldownSec * 1000;
+      !active.lastWarningAt ||
+      isNewSuspiciousUrl ||
+      now - active.lastWarningAt >= modeCfg.cooldownSec * 1000;
 
     const shouldTriggerNewEpisode =
+      allowTrigger &&
       isSuspicious &&
       !inGracePeriod &&
       cache.suspiciousSeconds >= thresholdSec &&
@@ -612,6 +624,7 @@ export async function handleFocusRecoverToWork(
   });
 
   cache.suspiciousDomain = null;
+  cache.suspiciousUrl = null;
   cache.suspiciousStartedAt = null;
   cache.suspiciousSeconds = 0;
   cache.activeInterventionEpisodeId = null;
@@ -646,6 +659,7 @@ export async function handleFocusGrace5Min(domain: string): Promise<void> {
 
   const cache = await getRuntimeCache();
   cache.suspiciousDomain = null;
+  cache.suspiciousUrl = null;
   cache.suspiciousStartedAt = null;
   cache.suspiciousSeconds = 0;
   cache.activeInterventionEpisodeId = null;
@@ -686,6 +700,7 @@ export async function handleFocusMarkRelevant(params: {
 
   const cache = await getRuntimeCache();
   cache.suspiciousDomain = null;
+  cache.suspiciousUrl = null;
   cache.suspiciousStartedAt = null;
   cache.suspiciousSeconds = 0;
   cache.activeInterventionEpisodeId = null;

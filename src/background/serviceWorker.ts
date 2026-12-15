@@ -243,6 +243,7 @@ async function refreshTabAndBadge(tab: chrome.tabs.Tab): Promise<void> {
           tabId: tab.id!,
           context: ctx,
           isActiveAndFocused: true,
+          triggerInterventions: false,
         })
       );
     }

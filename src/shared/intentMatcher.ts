@@ -238,8 +238,20 @@ export function classifyBrowsingIntent(
   }
 
   // 3. Build searchable context string from page metadata
+  let searchQueryText = '';
+  try {
+    const parsedUrl = new URL(context.url);
+    searchQueryText =
+      parsedUrl.searchParams.get('search_query') ??
+      parsedUrl.searchParams.get('q') ??
+      '';
+  } catch {
+    searchQueryText = '';
+  }
+
   const contextParts = [
     context.pageTitle,
+    searchQueryText,
     context.videoTitle ?? '',
     context.videoDescription ?? '',
     context.repoName ?? '',
@@ -289,10 +301,23 @@ export function classifyBrowsingIntent(
     domainMatchesRule(domain, d)
   );
 
-  const isYouTube = domainMatchesRule(domain, 'youtube.com') || domainMatchesRule(domain, 'youtu.be');
-  const isYouTubeShorts = isYouTube && context.url.toLowerCase().includes('/shorts');
+  const isYouTube =
+    domainMatchesRule(domain, 'youtube.com') ||
+    domainMatchesRule(domain, 'youtu.be');
+  const isYouTubeShorts =
+    isYouTube && context.url.toLowerCase().includes('/shorts');
+  const isYouTubeWatch =
+    isYouTube &&
+    (context.url.toLowerCase().includes('/watch') ||
+      domainMatchesRule(domain, 'youtu.be') ||
+      Boolean(context.videoTitle && context.siteSection === 'watch'));
+  const isYouTubeSearch =
+    isYouTube && context.url.toLowerCase().includes('/results');
   const isYouTubeHomeFeed =
     isYouTube &&
+    !isYouTubeShorts &&
+    !isYouTubeWatch &&
+    !isYouTubeSearch &&
     (() => {
       try {
         const path = new URL(context.url).pathname;
@@ -302,10 +327,18 @@ export function classifyBrowsingIntent(
       }
     })();
 
+  const isVideoPlatform =
+    isYouTube ||
+    domainMatchesRule(domain, 'vimeo.com') ||
+    domainMatchesRule(domain, 'twitch.tv');
+
   const isReddit = domainMatchesRule(domain, 'reddit.com');
   const isDistractionSubreddit =
     isReddit &&
-    Boolean(context.subreddit && DISTRACTION_SUBREDDITS.has(context.subreddit.toLowerCase()));
+    Boolean(
+      context.subreddit &&
+        DISTRACTION_SUBREDDITS.has(context.subreddit.toLowerCase())
+    );
 
   const distractionCueHits = DISTRACTION_CONTENT_CUES.filter((cue) =>
     fullContextText.includes(cue)
@@ -318,7 +351,15 @@ export function classifyBrowsingIntent(
   let score = 50;
   const reasons: string[] = [];
 
-  if (isUserListedSite) {
+  // For video platforms (like YouTube), only grant the user-listed site bonus
+  // if the page isn't an unrelated video/feed/Shorts.
+  const grantUserSiteBonus =
+    isUserListedSite &&
+    (!isVideoPlatform ||
+      matchedKeywords.length > 0 ||
+      (isYouTubeSearch && matchedKeywords.length > 0));
+
+  if (grantUserSiteBonus) {
     score += 22;
     reasons.push(`${domain} is in your session sites`);
   }
@@ -341,17 +382,23 @@ export function classifyBrowsingIntent(
     reasons.push(`matches "${matchedKeywords.slice(0, 3).join(', ')}"`);
   }
 
-  if (educationalCueHits.length > 0) {
+  if (educationalCueHits.length > 0 && matchedKeywords.length > 0) {
     score += Math.min(12, educationalCueHits.length * 6);
   }
 
-  // Distraction penalties (preventing blind domain or single-word false positives)
+  // Distraction penalties
   if (isYouTubeShorts) {
     score -= 42;
     reasons.push('YouTube Shorts feed');
-  } else if (isYouTubeHomeFeed && matchedCore.length === 0) {
+  } else if (isYouTubeHomeFeed && matchedKeywords.length === 0) {
+    score -= 20;
+    reasons.push('YouTube browse feed has no task context');
+  } else if (isYouTubeWatch && matchedKeywords.length === 0) {
     score -= 18;
-    reasons.push('YouTube browse feed');
+    const label = context.videoTitle
+      ? `Video "${context.videoTitle.slice(0, 60)}"`
+      : 'This YouTube video';
+    reasons.push(`${label} does not appear related to your intention`);
   }
 
   if (isHighDistractionDomain && !isUserListedSite && matchedCore.length === 0) {
@@ -365,24 +412,26 @@ export function classifyBrowsingIntent(
   }
 
   if (distractionCueHits.length > 0) {
-    // Even if a user listed youtube.com, watching a gaming/celebrity/vlog video is penalized
     const penalty = matchedCore.length === 0 ? 34 : 18;
     score -= penalty;
     reasons.push(`page context suggests entertainment (${distractionCueHits[0]})`);
   }
 
-  // User-listed site with no keyword overlap on a feed/video site still gets slight caution if title clearly differs
+  // Flag unlisted, non-reference websites that do not match the stated intention
   if (
-    isYouTube &&
-    !isYouTubeShorts &&
-    !isYouTubeHomeFeed &&
-    matchedKeywords.length === 0 &&
-    educationalCueHits.length === 0 &&
-    distractionCueHits.length === 0 &&
-    context.videoTitle
+    !isUserListedSite &&
+    !isReferenceSite &&
+    !isSearchEngine &&
+    !isHighDistractionDomain &&
+    matchedKeywords.length === 0
   ) {
-    // Uncertain video on YouTube — don't falsely accuse, keep around POSSIBLE_DISTRACTION/UNKNOWN border
-    score -= 12;
+    if (websites.length > 0) {
+      score -= 20;
+      reasons.push(`${domain} is not in your planned session websites`);
+    } else {
+      score -= 14;
+      reasons.push(`${domain} does not match keywords from your intention`);
+    }
   }
 
   score = Math.max(0, Math.min(100, Math.round(score)));
@@ -392,17 +441,25 @@ export function classifyBrowsingIntent(
 
   if (score >= 72) {
     classification = 'ON_TASK';
-    confidence = matchedCore.length > 0 || isUserListedSite ? 'high' : 'medium';
+    confidence = matchedCore.length > 0 || grantUserSiteBonus ? 'high' : 'medium';
   } else if (score >= 54) {
     classification = 'POTENTIALLY_RELEVANT';
-    confidence = isReferenceSite || isSearchEngine || matchedKeywords.length > 0 ? 'medium' : 'low';
+    confidence =
+      isReferenceSite || isSearchEngine || matchedKeywords.length > 0
+        ? 'medium'
+        : 'low';
   } else if (score >= 42) {
-    // Low-confidence uncertain band — protected from false-positive warnings
     classification = 'UNKNOWN';
     confidence = 'low';
   } else if (score >= 25) {
     classification = 'POSSIBLE_DISTRACTION';
-    confidence = distractionCueHits.length > 0 || isHighDistractionDomain ? 'medium' : 'low';
+    confidence =
+      distractionCueHits.length > 0 ||
+      isHighDistractionDomain ||
+      !isUserListedSite ||
+      isYouTubeWatch
+        ? 'medium'
+        : 'low';
   } else {
     classification = 'STRONG_DISTRACTION';
     confidence = 'high';

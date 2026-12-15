@@ -85,16 +85,49 @@ describe('classifyBrowsingIntent', () => {
     });
     expect(['ON_TASK', 'POTENTIALLY_RELEVANT']).toContain(googleSearch.classification);
 
-    const unknownSite = classifyBrowsingIntent({
+    const unlistedSite = classifyBrowsingIntent({
       intention: DP_INTENTION,
       websites: DP_WEBSITES,
       context: makeCtx({
-        url: 'https://acme-university-portal.edu/schedule',
-        domain: 'acme-university-portal.edu',
-        pageTitle: 'Campus Portal Schedule',
+        url: 'https://www.espn.com/soccer/scoreboard',
+        domain: 'espn.com',
+        pageTitle: 'Live Football Scores & News - ESPN',
       }),
     });
-    expect(unknownSite.classification).toBe('UNKNOWN');
+    expect(['POSSIBLE_DISTRACTION', 'STRONG_DISTRACTION']).toContain(
+      unlistedSite.classification
+    );
+  });
+
+  it('flags off-topic YouTube videos even when youtube.com is listed and without explicit gaming keywords', () => {
+    const offTopicVideo = classifyBrowsingIntent({
+      intention: DP_INTENTION,
+      websites: DP_WEBSITES,
+      context: makeCtx({
+        url: 'https://www.youtube.com/watch?v=cook123',
+        domain: 'youtube.com',
+        siteSection: 'watch',
+        pageTitle: '10-Minute Crispy Pasta Recipe - YouTube',
+        videoTitle: '10-Minute Crispy Pasta Recipe',
+      }),
+    });
+    expect(['POSSIBLE_DISTRACTION', 'STRONG_DISTRACTION']).toContain(
+      offTopicVideo.classification
+    );
+
+    const ytFeed = classifyBrowsingIntent({
+      intention: DP_INTENTION,
+      websites: DP_WEBSITES,
+      context: makeCtx({
+        url: 'https://www.youtube.com/',
+        domain: 'youtube.com',
+        siteSection: 'feed',
+        pageTitle: 'YouTube',
+      }),
+    });
+    expect(['POSSIBLE_DISTRACTION', 'STRONG_DISTRACTION']).toContain(
+      ytFeed.classification
+    );
   });
 
   it('flags distracting content even on user-listed domains like YouTube gaming or Shorts', () => {

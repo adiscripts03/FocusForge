@@ -64,14 +64,21 @@ export function extractPageContext(): PageContextSnapshot {
 
     const ytTitle =
       cleanText(
-        document.querySelector('h1.ytd-watch-metadata yt-formatted-string')
+        document.querySelector(
+          '#above-the-fold #title h1 yt-formatted-string, h1.ytd-watch-metadata yt-formatted-string'
+        )?.textContent,
+        180
+      ) ??
+      cleanText(
+        document.querySelector('#above-the-fold #title h1, h1.ytd-watch-metadata')
           ?.textContent,
         180
       ) ??
-      cleanText(document.querySelector('h1.ytd-watch-metadata')?.textContent, 180) ??
-      pageTitle.replace(/\s*-\s*YouTube$/i, '');
+      cleanText(pageTitle.replace(/\s*-\s*YouTube$/i, ''), 180);
 
-    if (ytTitle) snapshot.videoTitle = ytTitle;
+    if (ytTitle && ytTitle.toLowerCase() !== 'youtube') {
+      snapshot.videoTitle = ytTitle;
+    }
 
     const ytDesc = cleanText(
       document.querySelector('#description-inline-expander')?.textContent,
